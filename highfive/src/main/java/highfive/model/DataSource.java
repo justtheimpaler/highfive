@@ -74,6 +74,7 @@ public class DataSource {
       String hashingCollation, HashingSlice hashingSlice, boolean logSQL, long insertBatchSize, TypeSolver solver,
       LinkedHashMap<String, TableHashingOrdering> hashingOrderings)
       throws SQLException, UnsupportedDatabaseTypeException {
+    log.fine("init");
     this.name = name;
     this.driverJAR = driverJAR;
     this.driverClass = driverClass;

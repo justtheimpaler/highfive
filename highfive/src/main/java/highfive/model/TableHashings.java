@@ -2,12 +2,15 @@ package highfive.model;
 
 import java.text.DecimalFormat;
 import java.util.LinkedHashMap;
+import java.util.logging.Logger;
 
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.HashFile.ComparisonResult;
 import highfive.utils.Utl;
 
 public class TableHashings {
+
+  private static final Logger log = Logger.getLogger(TableHashings.class.getName());
 
   private String name;
   private LinkedHashMap<Long, CummulativeTableHash> hashes = new LinkedHashMap<>();
@@ -34,15 +37,16 @@ public class TableHashings {
 
   public void compareTo(TableHashings other, ComparisonResult r) {
 
-    boolean counted = false;
+    boolean matched = false;
     for (Long rowCount : this.hashes.keySet()) {
+      matched = false;
 
       CummulativeTableHash h = this.hashes.get(rowCount);
       CummulativeTableHash o = other.hashes.get(rowCount);
       if (o == null) {
         r.addError("Cummulative hash for table '" + name + "', row " + DF.format(rowCount)
             + " found in the live table, but not in the baseline table.");
-        continue;
+        return;
       }
 
       if (h.isFailed() || o.isFailed()) {
@@ -61,21 +65,33 @@ public class TableHashings {
             "Failed to compare hashes for the table '" + name + "'; the current table has " + DF.format(h.getRowCount())
                 + " row(s) while the baseline table has " + DF.format(o.getRowCount()) + " row(s).");
       } else if (Utl.distinct(h.getHash(), o.getHash())) {
-        r.addError("Different hash values found for table '" + name + "' in the databases.");
+        r.addError(
+            "Different hash values found for table '" + name + "' (for row #" + rowCount + ") between the databases.");
       } else {
-        if (!counted) {
-          r.addMatched();
-          counted = true;
-        }
+        matched = true;
+      }
+
+//      log.info(">>> TTT - Table '" + name + "' Row " + rowCount + " -- Matched: " + matched);
+
+      if (!matched) {
+        return;
       }
 
     }
+
+//    log.info(">>> Table '" + name + "' comparison completed. Matched: " + matched + ", Errors: " + r.getErrors().size()
+//        + ", Non-deterministic: " + r.isNonDeterministic());
 
     for (Long rowCount : other.hashes.keySet()) {
       if (!this.hashes.containsKey(rowCount)) {
         r.addError("Cummulative hash for table '" + name + "', row " + DF.format(rowCount)
             + " found in the baseline table, but not in the live table.");
+        return;
       }
+    }
+
+    if (matched) {
+      r.addMatched();
     }
 
   }
