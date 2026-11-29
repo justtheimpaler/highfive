@@ -145,14 +145,12 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
       try (ResultSet rs = ps.executeQuery();) {
         int logCount = 0;
-        long sliceCount = 0;
         row = 0;
         orderingErrors = 0;
         boolean active = true;
 
         while (rs.next() && active) {
           logCount++;
-          sliceCount++;
           row++;
           if (logCount >= 100000) {
             info("    " + DF.format(row) + " rows read");
@@ -206,11 +204,6 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
           rowComparator.next();
           active = consumer.consumeRow(row, h);
-
-          if (sliceSize > 0 && sliceCount >= sliceSize) {
-            info("    " + DF.format(row) + " rows read (slice of " + DF.format(sliceSize) + " rows reached)");
-            sliceCount = 0;
-          }
 
         }
 
