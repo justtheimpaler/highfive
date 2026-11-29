@@ -17,6 +17,7 @@ public class TableHashings {
   private Long lastRowCount = null;
 
   public TableHashings(String name) {
+    log.fine("init");
     this.name = name;
   }
 
@@ -71,16 +72,11 @@ public class TableHashings {
         matched = true;
       }
 
-//      log.info(">>> TTT - Table '" + name + "' Row " + rowCount + " -- Matched: " + matched);
-
       if (!matched) {
         return;
       }
 
     }
-
-//    log.info(">>> Table '" + name + "' comparison completed. Matched: " + matched + ", Errors: " + r.getErrors().size()
-//        + ", Non-deterministic: " + r.isNonDeterministic());
 
     for (Long rowCount : other.hashes.keySet()) {
       if (!this.hashes.containsKey(rowCount)) {

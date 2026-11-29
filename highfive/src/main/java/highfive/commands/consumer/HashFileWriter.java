@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
+import highfive.model.DataSource;
 import highfive.model.HashFile;
 import highfive.model.Hasher;
 import highfive.model.Table;
@@ -19,9 +20,9 @@ public class HashFileWriter implements HashConsumer {
   private long sliceSize;
   private long lastSavedRow;
 
-  public HashFileWriter(String filename) {
-    this.filename = filename;
-    this.hashFile = new HashFile();
+  public HashFileWriter(DataSource ds) {
+    this.filename = ds.getHashFileName();
+    this.hashFile = new HashFile(ds);
     this.lastHasher = null;
     this.table = null;
     this.sliceSize = 0;
@@ -70,7 +71,6 @@ public class HashFileWriter implements HashConsumer {
 
   @Override
   public void close() throws Exception {
-//    System.out.println(">> HashFileWriter.close()");
     this.hashFile.saveTo(this.filename);
   }
 

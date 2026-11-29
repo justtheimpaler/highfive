@@ -32,7 +32,7 @@ public class VerifyCommand extends GenericHashCommand {
     HashFile existing = HashFile.loadFrom(this.baselineFile);
     HashFile hashFile;
 
-    try (HashFileWriter hw = new HashFileWriter(this.ds.getHashFileName())) {
+    try (HashFileWriter hw = new HashFileWriter(this.ds)) {
       super.hashOneSchema(hw);
       hashFile = hw.getHashFile();
     } catch (Exception e) {

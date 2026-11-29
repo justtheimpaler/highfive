@@ -23,7 +23,7 @@ public class HashCommand extends GenericHashCommand {
       throws NoSuchAlgorithmException, SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       CouldNotHashException, IOException, InvalidHashFileException, InvalidConfigurationException {
 
-    try (HashFileWriter hw = new HashFileWriter(this.ds.getHashFileName())) {
+    try (HashFileWriter hw = new HashFileWriter(this.ds)) {
       super.hashOneSchema(hw);
     } catch (Exception e) {
       e.printStackTrace(System.out);
