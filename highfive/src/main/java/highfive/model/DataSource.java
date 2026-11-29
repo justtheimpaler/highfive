@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Properties;
 import java.util.Set;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import highfive.exceptions.InvalidConfigurationException;
@@ -28,6 +29,8 @@ import highfive.utils.Name;
 import highfive.utils.Utl;
 
 public class DataSource {
+
+  private static final Logger log = Logger.getLogger(DataSource.class.getName());
 
   private static final String CONFIG_FILE = "application.properties";
 
@@ -297,8 +300,16 @@ public class DataSource {
 
     // Hashing Slice
 
+    log.info("Hashing slice: " + props.getProperty(name + ".hashing.slice"));
     String sHashingSlice = props.getProperty(name + ".hashing.slice");
-    HashingSlice hashingSlice = HashingSlice.parse(sHashingSlice);
+    log.info("Hashing slice2: " + props.getProperty(name + ".hashing.slice"));
+    HashingSlice hashingSlice;
+    try {
+      hashingSlice = HashingSlice.parse(sHashingSlice);
+    } catch (InvalidConfigurationException e) {
+      throw new InvalidConfigurationException(
+          "Invalid value for the property '" + name + ".hashing.slice" + "': " + e.getMessage());
+    }
 
     // Log SQL
 

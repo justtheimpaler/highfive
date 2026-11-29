@@ -50,8 +50,8 @@ public class HashingSlice {
         }
         String tableName = entry.substring(0, colon).trim();
         if (tableName.isEmpty()) {
-          throw new InvalidConfigurationException(
-              "the table name of entry #" + i + " must not be empty; this value should take the form: " + SLICE_FORMAT);
+          throw new InvalidConfigurationException("the table name of entry #" + i
+              + " must not be empty; this property should take the form: " + SLICE_FORMAT);
         }
         tableSlices.put(tableName, parsePositiveSlice(entry.substring(colon + 1).trim()));
       }
@@ -70,9 +70,8 @@ public class HashingSlice {
       // values.
     }
     throw new InvalidConfigurationException("the slice value must be a number greater than zero, but found: '" + value
-        + "'; this value should take the form: " + SLICE_FORMAT);
+        + "'; this property should take the form: " + SLICE_FORMAT);
   }
-
 
   public long getSliceSizeForTable(String tableName) {
     Long slice = this.tableSlices.get(tableName);
