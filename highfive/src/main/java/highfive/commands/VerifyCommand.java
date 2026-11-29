@@ -47,14 +47,16 @@ public class VerifyCommand extends GenericHashCommand {
     for (String err : result.getErrors()) {
       error("  - " + err);
     }
+    int matched = result.getMatched();
     if (result.getErrors().isEmpty()) {
-      info("  All data hashes match (" + result.getMatched() + " tables) -- The verification succeeded"
+      info("  All data hashes match (" + matched + " " + (matched == 1 ? "table" : "tables")
+          + ") -- The verification succeeded"
           + (result.isNonDeterministic()
               ? ", although with warnings, since the hashing ordering was non-deterministic in the source and/or the target databases"
               : "")
           + ".");
     } else {
-      error("  A total of " + result.getMatched() + " tables matched and there were " + result.getErrors().size()
+      error("  A total of " + matched + " tables matched and there were " + result.getErrors().size()
           + " difference(s) in the hashes -- The verification failed"
           + (result.isNonDeterministic()
               ? ", although with warnings, since the hashing ordering was non-deterministic in the source and/or the target databases"

@@ -34,6 +34,7 @@ public class TableHashings {
 
   public void compareTo(TableHashings other, ComparisonResult r) {
 
+    boolean counted = false;
     for (Long rowCount : this.hashes.keySet()) {
 
       CummulativeTableHash h = this.hashes.get(rowCount);
@@ -62,7 +63,10 @@ public class TableHashings {
       } else if (Utl.distinct(h.getHash(), o.getHash())) {
         r.addError("Different hash values found for table '" + name + "' in the databases.");
       } else {
-        r.addMatched();
+        if (!counted) {
+          r.addMatched();
+          counted = true;
+        }
       }
 
     }

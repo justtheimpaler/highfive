@@ -300,9 +300,7 @@ public class DataSource {
 
     // Hashing Slice
 
-    log.info("Hashing slice: " + props.getProperty(name + ".hashing.slice"));
     String sHashingSlice = props.getProperty(name + ".hashing.slice");
-    log.info("Hashing slice2: " + props.getProperty(name + ".hashing.slice"));
     HashingSlice hashingSlice;
     try {
       hashingSlice = HashingSlice.parse(sHashingSlice);
