@@ -68,7 +68,7 @@ It's not difficult to support more data types (just implement more serializers).
 You can check if all data types in your schema are actually supported by running the `listtables`
 command described below.
 
-See [Appendix A - Supported Data Types](#appendix-a---supported-data-types) for the full list of supported types in each database.
+See [Appendix B - Supported Data Types](#appendix-b---supported-data-types) for the full list of supported types in each database.
 
 ### 5. Compares Identical Data With No Transformation
 
@@ -202,6 +202,7 @@ The configurable properties are:
 | `<datasource>.select.fetch.size`    | Optional. Used in conjunction with `<datasource>.select.autocommit` to enable buffering in SELECTs in some databases. If not specified defaults to 100 |
 | `<datasource>.type.rules`           | Optional. Rules to override the default Java types used for each database type; it's a semicolon-separated list of rules. For more details see the section  [Type Rules](#2-type-rules) below |
 | `<datasource>.hashing.ordering` | Optional. Declares hashing ordering. It overrides the primary key ordering for tables with primary keys, and declares a specific ordering for tables with no primary keys. It takes the form of a semicolon-separated list of table sorting rules. For more details see the section [Hashing Ordering](#3-hashing-ordering) below |
+| `<datasource>.hashing.slice` | (Since 1.2.10) Optional. Specify the slice size for the tables being hashed. Can overwrites the default slice size of 5000 rows per table, and can also declare specific slice sizes per table. Takes the form<br/>&nbsp;&nbsp;&nbsp;`[default-slice,]<table>:<slice>,<table>:<slice>,...`<br/>See [Hashing Slices](#3-hashing-slices) below |
 | `<datasource>.hashing.collation`    | Optional. Specifies the collation for the VARCHAR/CHAR columns used in the sorting ordering when hashing the data of the tables. This is particularly useful when two databases use different collations and sort rows in different order by default. If specified, this collation will be applied to all VARCHAR/CHAR columns in the ORDER BY clause, notwithstanding they belong to the primary key or other index/constraint on the table. This is only used for sorting purposes, not for converting/massaging data before hashing |
 | `<datasource>.readonly` | Optional. Declares this datasource as readonly (default) or writable. This property is  a safeguard to protect the datasources when copying data. A destination datasouce needs to be explicitly set as writable (`readonly=false`) for the `copy` command to work |
 | `<datasource>.insert.batch.size` | Optional. Declares the insert batch size when copying data from one database to another. Defaults to 100 |
@@ -233,39 +234,7 @@ The analysis commands are used to find out the exact differences between two tab
 | `hashc <datasource> <table> <baseline-dump-file>` | The Hash Compare command compares the a table against the baseline dump file produced by the `hashd` command. If it finds different hash values for a row, it displays the hashes and the row number where the first difference was found. It automatically detects the dump file range and step, if present, and acts accordingly |
 | `hashl <datasource> <table> <start> <end>` | The Hash Log command displays the hash value for each field of each row of a table (very verbose). Can be used to find out why two seemingly identical tables in two databases are actually producing different hash values. Only the selected row range is displayed, although all previous rows are always read and computed |
 
-There can be many issues that can cause the migrated data to not match the source data for a table. To name a few, consider:
-
-- Mismatching collations in VARCHAR columns that can silently transform characters when they cannot be represented in the destination database.
-- Time zones that cannot represent certain times of the some days, due to daylight savings time switching. For example, some databases allow any TIMESTAMP while others cannot represent March 10, 2024 at 2:15 am in the America/New York time zone; the clock jumped from 1:59 am to 3:00 am that night.
-- Mismatching collations can sort alphabetic and non-alphabetic characters in very different ways in each database; the sorting order is crucial to correctly compute the hashes in each table.
-- Some databases are permissive when it comes to trailing spaces in foreign keys, while other require exact matches. An effort to fix those and trim them will necessarily produce a mismatch when comparing data.
-- Some databases sort nulls first, while others sort them last. Some databases are flexible to change this ordering (e.g. by adding the `NULLS FIRST` or `NULLS LAST` clauses) while others do not offer any flexibility. It's critical to find common ground and use the same ordering of nulls when hashing both databases.
-
-#### General Strategy To Resolve Mismatching Data In Tables
-
-If you think a table was copied correcly but the hashing verification still show differences, then the following strategy will allow you to find the root cause of the issue.
-
-##### 1. Find The Mismatching Rows
-
-First, use the `hashd` command ("hash dump") on the specific table to generated a dump file with hashes for each row of the table. You now have a dump file, ready to be compared to the table in the other database.
-
-Second, use the `hashc` command ("hash compare") to compare the table in the other database to the dump file you generated in the previous step. This command will compare the hashes row-by-row and will inform you if all the hashes fully match or not. If the don't it will inform the specific row where the difference was found.
-
-Finally, use the `hashl` command ("hash log") in both databases to display all the values for the fields in the specific rows and how the hash is being computed for each field. Once you find out on which field the hash becomes different, then the field values are different. Sometimes the difference is apparent (a trailing space), sometimes the differences are not easy to spot (an extra decimal place in a timestamp with fractional seconds, or a unexpected collation enconding).
-
-**Note**: If the table is too large you can use the `step` parameter of the `hashd` command to generate one hash per thousand rows or so, to keep the dump file size manageable. The `start` and `end` parameters can also help to narrow down of rows you are inspecting.
-
-**Note**: The concept of first row, second row is artificial since relational databases tables do not have inherent row ordering. In this case the row numbering is done according to the hashing ordering specified in the datasource configuration, either using the primary key of the table or explicitly names ordering columns; this ordering can be further affected by the specified collations on VARCHAR columns.
-
-##### 2. Fix The Mismatching Row
-
-Once the data mismatch is found, then there are two main outcomes: one decide that the difference is "explained" and no further action is needed, or take actions to make both databases exactly equal.
-
-If the latter option is decided, then the typical effort is done in the destination databases, the new one. Most of the time the new database can be easily "fixed" by extra SQL script that massages the data to fix the special cases.
-
-However, sometimes this is not possible: think of a foreign key value that needs to be trimmed to actually work in the new database. In cases like these, it's typically the source data that has an anomaly that is rejected by the destination database. If this is the case, maybe it's possible to fix the data in the source; this should be carefully assessed with enough time to test the source application and make any necessary adjustments.
-
-Whichever option is decided, once the data is fixed the table needs to be migrated again and also verified to make sure it fully matches.
+The use of these commands is explained in more detail in [General Strategy of Analysis Commands](#appendix-a---general-strategy-of-analysis-commands).
 
 
 ## Examples
@@ -549,9 +518,9 @@ The available java-types are:
 | bytearray  | Used for binary data (BLOB, BINARY, VARBINARY, etc.) |
 | boolean    | Used for boolean values (implemented in PostgreSQL) |
 
-Most of the time the java types automatically selected by this tool are adequate and stable for hashing. However, there are some exceptions, particularly for database or database types that are old or badly defined.
+Most of the time the java types automatically selected by this tool are adequate and stable for hashing. However, there are some exceptions, particularly for old databases or legacy data types that are badly defined.
 
-See [Appendix A - Supported Data Types](#appendix-a---supported-data-types) for the specific data types supported in each database.
+See [Appendix B - Supported Data Types](#appendix-b---supported-data-types) for the specific data types supported in each database.
 
 #### Examples
 
@@ -661,6 +630,32 @@ In this case:
 - The table `PAYMENT` will be sorted using all its columns (in alphabetical sequence). That is by (`ACCOUNT_ID`, `AMOUNT`, `RECEIVED_AT`).
 - The table `PROFILE` cannot be hashed since it does not have a primary key, unique constraint, or unique index. It's also not possible to sort by all its columns since one of them is not sortable (it's a `blob`). This table will need to be excluded from the hashing process.
 
+### 4. Hashing Slices
+
+Starting on version 1.2.10 the table hashes are now computed in batches, called slices. The default slice size is 5,000 rows, but can be configured per datasource. It can also be configured on a per-table basis.
+
+This setting is specified with the property `<datasource>.hashing.slice` that takes the form:
+
+```
+   [common-slice,]<table>:<slice>,<table>:<slice>,...
+```
+
+If not configured, all tables are sliced in 5,000-row slices, each one producing a cummulative hash. This is reflected in the hash file that can now include multiple entries for the same table, albeit with a different row number.
+
+For example, to set the default slice size to 100,000 for the entire datasource use:
+
+```
+   <datasource>.hashing.slice=100000
+```
+
+Now, if you want to set the default slice size to 20,000, but use 500 for the table PERSON and 1,600 for the table MAIN_PRODUCT you can use:
+
+```
+   <datasource>.hashing.slice=100000,PERSON:500,MAIN_PRODUCT:1600
+```
+
+**Note:** The verify command requires the slice sizes to match exactly in the source and destination schemas. If you are overriding the default value consider the same settings in both datasources.
+
 
 ## Comparison Strategy
 
@@ -695,12 +690,50 @@ that, for example, a table with two nulls will hash differently than a table wit
 ### 5. Hashing Algorithm
 
 The SHA-256 algorithm was chosen by its speed and conciseness of the resulting values. This can be especially valuable when visual inspection of the resulting hash file is needed, typically
-when data corruption is detected and it's usefule to narrow down the root cause of it.
+when data corruption is detected and it's useful to narrow down the root cause of it.
 
 Other stronger algorithms could also be implemented in the future but this version uses this one
 only.
 
-## Appendix A - Supported Data Types
+As of version 1.2.10, tables are hashed in batches of 5,000 rows. Each batch produces a separate hash, so a table now may include multiple hashes in the hash file &mdash; one for each batch. This approach, called slicing, protects the hash from collision resistance degradation when covering too many rows of data. The batch size defaults to 5,000 rows and can be configured for each table using the property &lt;datasource>.hashing.slice. As a side effect when a mismatch is found, the failing hash now narrows down the data mismatch to a specific table slice instead of the whole table.
+
+## Appendix A - General Strategy of Analysis Commands
+
+The Analysis commands &mdash; hashd, hashc, and hashl &mdash; can be used to pinpoint the row and column of data that is producing different values between datasources.
+
+Several issues can cause migrated table data to differ from the source data, including:
+
+- Mismatching collations in VARCHAR columns that can silently transform characters when they cannot be represented in the destination database.
+- Time zones that cannot represent certain times of the some days, due to daylight savings time switching. For example, some databases allow any TIMESTAMP while others cannot represent March 10, 2024 at 2:15 am in the America/New York time zone; the clock jumped from 1:59 am to 3:00 am that night.
+- Mismatching collations can sort alphabetic and non-alphabetic characters in very different ways in each database; the sorting order is crucial to correctly compute the hashes in each table. This is especially critical for primary keys or unique constraints that include CHAR-like columns.
+- Some databases are permissive when it comes to trailing spaces in foreign keys, while other require exact matches. An effort to fix those by trimming the trailing blanks will produce a mismatch when comparing data.
+- Some databases sort nulls first while others sort them last. Some databases are flexible to change this ordering (e.g. by adding the `NULLS FIRST` or `NULLS LAST` clauses) while others do not offer any flexibility. It's critical to find common ground and use the same ordering of nulls when hashing both databases.
+
+If you think a table was copied correcly but the hashing verification still show differences, then the following strategy will allow you to find the root cause of the issue.
+
+### 1. Find The Mismatching Rows
+
+First, use the `hashd` command ("hash dump") on the specific table to generated a dump file with hashes for each row of the table. You now have a dump file, ready to be compared to the table in the other database.
+
+Second, use the `hashc` command ("hash compare") to compare the table in the other database to the dump file you generated in the previous step. This command will compare the hashes row-by-row and will inform you if all the hashes fully match or not. If the don't it will inform the specific row where the difference was found.
+
+Finally, use the `hashl` command ("hash log") in both databases to display all the values for the fields in the specific rows and how the hash is being computed for each field. Once you find out on which field the hash becomes different, then the field values are different. Sometimes the difference is apparent (a trailing space), sometimes the differences are not easy to spot (an extra decimal place in a timestamp with fractional seconds, or a unexpected collation enconding).
+
+**Note**: If the table is too large you can use the `step` parameter of the `hashd` command to generate one hash per thousand rows or so, to keep the dump file size manageable. The `start` and `end` parameters can also help to narrow down of rows you are inspecting.
+
+**Note**: The concept of first row, second row is artificial since relational databases tables do not have inherent row ordering. In this case the row numbering is done according to the hashing ordering specified in the datasource configuration, either using the primary key of the table or explicitly names ordering columns; this ordering can be further affected by the specified collations on VARCHAR columns.
+
+### 2. Fix The Mismatching Row
+
+Once the data mismatch is found, then there are two main outcomes: one decide that the difference is "explained" and no further action is needed, or take actions to make both databases exactly equal.
+
+If the latter option is decided, then the typical effort is done in the destination databases, the new one. Most of the time the new database can be easily "fixed" by extra SQL script that massages the data to fix the special cases.
+
+However, sometimes this is not possible: think of a foreign key value that needs to be trimmed to actually work in the new database. In cases like these, it's typically the source data that has an anomaly that is rejected by the destination database. If this is the case, maybe it's possible to fix the data in the source; this should be carefully assessed with enough time to test the source application and make any necessary adjustments.
+
+Whichever option is decided, once the data is fixed the table needs to be migrated again and also verified to make sure it fully matches.
+
+## Appendix B - Supported Data Types
 
 ### Oracle
 
