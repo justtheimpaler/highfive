@@ -6,6 +6,7 @@ import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
 import highfive.model.HashFile;
 import highfive.model.Hasher;
+import highfive.model.Table;
 import highfive.utils.Utl;
 
 public class HashFileWriter implements HashConsumer {
@@ -14,15 +15,24 @@ public class HashFileWriter implements HashConsumer {
   private HashFile hashFile;
   private Hasher lastHasher;
 
+  private Table table;
+  private long sliceSize;
+  private long lastSavedRow;
+
   public HashFileWriter(String filename) {
     this.filename = filename;
     this.hashFile = new HashFile();
     this.lastHasher = null;
+    this.table = null;
+    this.sliceSize = 0;
+    this.lastSavedRow = -1;
   }
 
   @Override
-  public void initializeHasher(Hasher h) {
+  public void initializeHasher(Hasher h, Table table, long sliceSize) {
     this.lastHasher = h;
+    this.table = table;
+    this.sliceSize = sliceSize;
   }
 
   @Override
@@ -34,8 +44,14 @@ public class HashFileWriter implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher) throws IOException {
+  public boolean consumeRow(long row, Hasher hasher)
+      throws IOException, InvalidHashFileException, CloneNotSupportedException {
     this.lastHasher = hasher;
+    if (row % this.sliceSize == 0) {
+      String hash = Utl.toHex(hasher.getInProgressDigest());
+      this.hashFile.add(hash, false, false, row, table.getIdentifier().getGenericName());
+      this.lastSavedRow = row;
+    }
     return true;
   }
 
@@ -47,7 +63,9 @@ public class HashFileWriter implements HashConsumer {
   public void consumeTable(String genericName, boolean nonDeterministic, boolean failed, long rowCount)
       throws InvalidHashFileException {
     String hash = Utl.toHex(this.lastHasher.close());
-    hashFile.add(hash, nonDeterministic, failed, rowCount, genericName);
+    if (rowCount > this.lastSavedRow) {
+      this.hashFile.add(hash, nonDeterministic, failed, rowCount, genericName);
+    }
   }
 
   @Override

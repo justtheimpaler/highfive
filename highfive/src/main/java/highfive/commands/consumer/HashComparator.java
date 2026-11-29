@@ -10,6 +10,7 @@ import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
 import highfive.model.Hasher;
+import highfive.model.Table;
 
 public class HashComparator implements HashConsumer {
 
@@ -36,7 +37,7 @@ public class HashComparator implements HashConsumer {
   }
 
   @Override
-  public void initializeHasher(Hasher h) {
+  public void initializeHasher(Hasher h, Table table, long sliceSize) {
     // Nothing to do
   }
 

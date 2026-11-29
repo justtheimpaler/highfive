@@ -8,6 +8,7 @@ import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
 import highfive.model.Hasher;
+import highfive.model.Table;
 import highfive.utils.Utl;
 
 public class HashLogger implements HashConsumer {
@@ -31,7 +32,7 @@ public class HashLogger implements HashConsumer {
   }
 
   @Override
-  public void initializeHasher(Hasher h) {
+  public void initializeHasher(Hasher h, Table table, long sliceSize) {
     // Nothing to do
   }
 

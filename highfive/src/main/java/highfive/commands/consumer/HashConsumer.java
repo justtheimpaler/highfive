@@ -7,17 +7,18 @@ import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
 import highfive.model.Hasher;
+import highfive.model.Table;
 
 public interface HashConsumer extends AutoCloseable {
 
-  void initializeHasher(Hasher h);
+  void initializeHasher(Hasher h, Table table, long sliceSize);
 
   void consumeValueHeader(long row);
 
   void consumeValue(long row, Column c, byte[] bytes, Hasher h) throws CloneNotSupportedException;
 
-  boolean consumeRow(long row, Hasher hasher)
-      throws IOException, CloneNotSupportedException, InvalidDumpFileException, DumpFileIOException;
+  boolean consumeRow(long row, Hasher hasher) throws IOException, CloneNotSupportedException, InvalidDumpFileException,
+      DumpFileIOException, InvalidHashFileException;
 
   void consumeTable(String genericName, boolean nonDeterministic, boolean failed, long rowCount)
       throws InvalidHashFileException;

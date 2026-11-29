@@ -8,7 +8,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,29 +17,44 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import highfive.exceptions.InvalidHashFileException;
-import highfive.utils.Utl;
 
 public class HashFile {
 
-  @SuppressWarnings("unused")
   private static final Logger log = Logger.getLogger(HashFile.class.getName());
 
-  private Map<String, TableHash> map = new LinkedHashMap<>();
+  private Map<String, TableHashings> map = new LinkedHashMap<>();
+  private TableHashings current = null;
 
   public void add(String hash, boolean nonDeterministic, boolean failed, long rowCount, String table)
       throws InvalidHashFileException {
-    if (this.map.containsKey(table)) {
-      throw new InvalidHashFileException("Duplicate table '" + table + "'.");
+    log.fine("Adding table");
+
+    if (table == null || table.isEmpty()) {
+      throw new InvalidHashFileException("The table name is empty.");
     }
-    this.map.put(table, new TableHash(hash, nonDeterministic, failed, rowCount));
+
+    if (this.current == null || !this.current.getName().equals(table)) {
+      if (this.map.containsKey(table)) {
+        throw new InvalidHashFileException(
+            "The table " + table + " is found scaterred multiple times in the hash file; "
+                + "all hashes of a table should be placed contiguous in ascending order.");
+      }
+      this.current = new TableHashings(table);
+      this.map.put(table, this.current);
+    }
+
+    this.current.addHash(hash, nonDeterministic, failed, rowCount);
+
   }
 
   public void saveTo(final String file) throws IOException {
     try (Writer w = new BufferedWriter(new FileWriter(new File(file)))) {
       for (String table : this.map.keySet()) {
-        TableHash h = this.map.get(table);
-        w.write(h.getHash() + (h.isNonDeterministic() ? "*" : "") + (h.isFailed() ? "!" : "") + " " + h.getRowCount()
-            + " " + table + "\n");
+        TableHashings h = this.map.get(table);
+        for (CummulativeTableHash c : h.getHashes().values()) {
+          w.write(c.getHash() + (c.isNonDeterministic() ? "*" : "") + (c.isFailed() ? "!" : "") + " " + c.getRowCount()
+              + " " + table + "\n");
+        }
       }
     }
   }
@@ -60,7 +74,7 @@ public class HashFile {
               + " has an invalid hash format. Must be a 64-char hexa value, " //
               + "optionally followed by a star, " //
               + "optionally followed by an exclamation point, " //
-              + "then a space and a table name (in lower case).");
+              + "then a row number/count, a space, and a table name (in lower case).");
         } else {
           String hash = m.group(1); // hash
 
@@ -115,39 +129,17 @@ public class HashFile {
 
   }
 
-  private static final DecimalFormat DF = new DecimalFormat("#,##0");
-
   public ComparisonResult compareTo(final HashFile other, final String thisName, final String otherName) {
 
     ComparisonResult r = new ComparisonResult();
 
     for (String table : this.map.keySet()) {
-      TableHash h = this.map.get(table);
+      TableHashings h = this.map.get(table);
       if (!other.map.containsKey(table)) {
         r.addError("Table '" + table + "' found in the " + thisName + ", but not in the " + otherName + ".");
       } else {
-        TableHash o = other.map.get(table);
-
-        if (h.isFailed() || o.isFailed()) {
-          String where = h.isFailed() ? (o.isFailed() ? "the live and baseline tables" : "the baseline table")
-              : "the live table";
-          r.addError("Failed to compare hashes for the table '" + table
-              + "' in the databases; failed to read and inspect " + where + ".");
-        } else if (h.isNonDeterministic() || o.isNonDeterministic()) {
-          String where = h.isNonDeterministic()
-              ? (o.isNonDeterministic() ? "the live and baseline tables" : "the baseline table")
-              : "the live table";
-          r.addError("Failed to compare hashes for the table '" + table
-              + "' in the databases; the hashing ordering is non-deterministic in " + where + ".");
-        } else if (h.getRowCount() != o.getRowCount()) {
-          r.addError("Failed to compare hashes for the table '" + table + "'; the current table has "
-              + DF.format(h.getRowCount()) + " row(s) while the baseline table has " + DF.format(o.getRowCount())
-              + " row(s).");
-        } else if (Utl.distinct(h.getHash(), o.getHash())) {
-          r.addError("Different hash values found for table '" + table + "' in the databases.");
-        } else {
-          r.addMatched();
-        }
+        TableHashings o = other.map.get(table);
+        h.compareTo(o, r);
       }
     }
 
@@ -166,9 +158,11 @@ public class HashFile {
   }
 
   public boolean isNonDeterministic() {
-    for (TableHash h : this.map.values()) {
-      if (h.isNonDeterministic()) {
-        return true;
+    for (TableHashings h : this.map.values()) {
+      for (CummulativeTableHash c : h.getHashes().values()) {
+        if (c.isNonDeterministic()) {
+          return true;
+        }
       }
     }
     return false;

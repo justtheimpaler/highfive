@@ -32,6 +32,14 @@ insert into main_account (id, amount, debt) values (101, 12345678901234567890, 2
 insert into main_account (id, amount, debt) values (102, 12345678901234567891, 22345678901234567891);
 insert into main_account (id, amount, debt) values (103, 12345678901234567892, 22345678901234567892);
 
+insert into main_account (id, amount, debt) values (104, 12345678901234567890, 22345678901234567890);
+insert into main_account (id, amount, debt) values (105, 12345678901234567891, 22345678901234567891);
+insert into main_account (id, amount, debt) values (106, 12345678901234567892, 22345678901234567892);
+
+insert into main_account (id, amount, debt) values (107, 12345678901234567890, 22345678901234567890);
+insert into main_account (id, amount, debt) values (109, 12345678901234567891, 22345678901234567891);
+insert into main_account (id, amount, debt) values (109, 12345678901234567892, 22345678901234567892);
+
 create table data (
   id number(8) primary key not null,
   i number(8),

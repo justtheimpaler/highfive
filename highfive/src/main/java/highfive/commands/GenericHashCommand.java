@@ -81,7 +81,8 @@ public abstract class GenericHashCommand extends DataSourceCommand {
     info("Hashing:");
     int cnt = 1;
     for (Table t : tables) {
-      hashOneTable(t, hc, cnt, tables.size());
+      long sliceSize = this.ds.getSliceSizeForTable(t);
+      hashOneTable(t, hc, cnt, tables.size(), sliceSize);
       cnt++;
     }
 
@@ -98,12 +99,12 @@ public abstract class GenericHashCommand extends DataSourceCommand {
     return null;
   }
 
-  protected void hashOneTable(Table t, HashConsumer consumer)
+  protected void hashOneTable(Table t, HashConsumer consumer, long sliceSize)
       throws CouldNotHashException, NoSuchAlgorithmException, SQLException {
-    this.hashOneTable(t, consumer, null, null);
+    this.hashOneTable(t, consumer, null, null, sliceSize);
   }
 
-  protected void hashOneTable(Table t, HashConsumer consumer, Integer cnt, Integer total)
+  protected void hashOneTable(Table t, HashConsumer consumer, Integer cnt, Integer total, long sliceSize)
       throws CouldNotHashException, NoSuchAlgorithmException, SQLException {
     Identifier tn = t.getIdentifier();
 
@@ -125,7 +126,7 @@ public abstract class GenericHashCommand extends DataSourceCommand {
     this.ds.logSQL(sql);
     Hasher h = new Hasher();
 
-    consumer.initializeHasher(h);
+    consumer.initializeHasher(h, t, sliceSize);
 
     this.ds.getConnection().setAutoCommit(true); // end the current transaction, if any
 
@@ -144,12 +145,14 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
       try (ResultSet rs = ps.executeQuery();) {
         int logCount = 0;
+        long sliceCount = 0;
         row = 0;
         orderingErrors = 0;
         boolean active = true;
 
         while (rs.next() && active) {
           logCount++;
+          sliceCount++;
           row++;
           if (logCount >= 100000) {
             info("    " + DF.format(row) + " rows read");
@@ -203,6 +206,11 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
           rowComparator.next();
           active = consumer.consumeRow(row, h);
+
+          if (sliceSize > 0 && sliceCount >= sliceSize) {
+            info("    " + DF.format(row) + " rows read (slice of " + DF.format(sliceSize) + " rows reached)");
+            sliceCount = 0;
+          }
 
         }
 

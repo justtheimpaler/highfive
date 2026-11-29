@@ -40,11 +40,12 @@ public class HashLoggingCommand extends GenericHashCommand {
       throw new CouldNotHashException("Could not find the table '" + hashDumpConfig.getTableName() + "'");
     }
     Table t = this.ds.getDialect().getTableMetaData(tn);
+    long sliceSize = this.ds.getSliceSizeForTable(t);
 
     File f = new File(this.ds.getHashDumpFileName());
 
     try (HashConsumer hc = hashDumpConfig.getHashConsumer(f)) {
-      super.hashOneTable(t, hc);
+      super.hashOneTable(t, hc, sliceSize);
       ExecutionStatus status = hc.getStatus();
       if (status.successful()) {
         info("Hash logging complete");

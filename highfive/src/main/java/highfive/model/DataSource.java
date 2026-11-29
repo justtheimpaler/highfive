@@ -51,6 +51,7 @@ public class DataSource {
   private TypeSolver solver;
   private Long maxRows;
   private String hashingCollation;
+  private HashingSlice hashingSlice;
   private boolean logSQL;
   private long insertBatchSize;
   private LinkedHashMap<String, TableHashingOrdering> hashingOrderings;
@@ -67,7 +68,7 @@ public class DataSource {
   public DataSource(String name, String driverJAR, String driverClass, String url, String username, String password,
       String catalog, String schema, String removeTablePrefix, final Boolean declaredSelectAutoCommit,
       Integer selectFetchSize, final boolean readOnly, TableFilter tableFilter, ColumnFilter columnFilter, Long maxRows,
-      String hashingCollation, boolean logSQL, long insertBatchSize, TypeSolver solver,
+      String hashingCollation, HashingSlice hashingSlice, boolean logSQL, long insertBatchSize, TypeSolver solver,
       LinkedHashMap<String, TableHashingOrdering> hashingOrderings)
       throws SQLException, UnsupportedDatabaseTypeException {
     this.name = name;
@@ -84,6 +85,7 @@ public class DataSource {
     this.columnFilter = columnFilter;
     this.maxRows = maxRows;
     this.hashingCollation = hashingCollation;
+    this.hashingSlice = hashingSlice;
     this.logSQL = logSQL;
     this.insertBatchSize = insertBatchSize;
     this.solver = solver;
@@ -293,6 +295,11 @@ public class DataSource {
       hashingCollation = hashingCollation.trim();
     }
 
+    // Hashing Slice
+
+    String sHashingSlice = props.getProperty(name + ".hashing.slice");
+    HashingSlice hashingSlice = HashingSlice.parse(sHashingSlice);
+
     // Log SQL
 
     boolean logSQL = false;
@@ -388,7 +395,7 @@ public class DataSource {
 
     return new DataSource(name, driverJAR, driverClass, url, username, password, catalog, schema, removeTablePrefix,
         declaredSelectAutoCommit, selectFetchSize, readOnly, tableFilter, columnFilter, maxRows, hashingCollation,
-        logSQL, insertBatchSize, solver, hashingOrderings);
+        hashingSlice, logSQL, insertBatchSize, solver, hashingOrderings);
 
   }
 
@@ -600,6 +607,10 @@ public class DataSource {
 
   public Connection getConnection() {
     return conn;
+  }
+
+  public long getSliceSizeForTable(Table t) {
+    return this.hashingSlice.getSliceSizeForTable(t.getIdentifier().getGenericName());
   }
 
   private static final SimpleDateFormat DF = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");

@@ -5,11 +5,12 @@ import java.io.IOException;
 import highfive.exceptions.InvalidHashFileException;
 import highfive.model.Column;
 import highfive.model.Hasher;
+import highfive.model.Table;
 
 public class NullHashDumpWriter implements HashConsumer {
 
   @Override
-  public void initializeHasher(Hasher h) {
+  public void initializeHasher(Hasher h, Table table, long sliceSize) {
     // Nothing to do
   }
 
