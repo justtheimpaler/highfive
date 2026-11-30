@@ -56,8 +56,9 @@ public class VerifyCommand extends GenericHashCommand {
               : "")
           + ".");
     } else {
-      error("  A total of " + matched + " tables matched and there were " + result.getErrors().size()
-          + " difference(s) in the hashes -- The verification failed"
+      int m = result.getErrors().size();
+      error("  A total of " + matched + " table(s) matched and there " + (m == 1 ? "was" : "were") + " " + m
+          + " mismatching " + (m == 1 ? "hash" : "hashes") + " -- The verification failed"
           + (result.isNonDeterministic()
               ? ", although with warnings, since the hashing ordering was non-deterministic in the source and/or the target databases"
               : "")
