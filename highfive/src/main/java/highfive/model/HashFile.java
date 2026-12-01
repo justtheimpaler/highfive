@@ -42,7 +42,7 @@ public class HashFile {
 
   public void add(String hash, boolean nonDeterministic, boolean failed, long rowCount, String table)
       throws InvalidHashFileException {
-    log.fine("Adding table");
+    log.fine("Adding hash");
 
     if (table == null || table.isEmpty()) {
       throw new InvalidHashFileException("The table name is empty.");

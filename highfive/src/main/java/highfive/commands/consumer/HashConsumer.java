@@ -17,7 +17,7 @@ public interface HashConsumer extends AutoCloseable {
 
   void consumeValue(long row, Column c, byte[] bytes, Hasher h) throws CloneNotSupportedException;
 
-  boolean consumeRow(long row, Hasher hasher) throws IOException, CloneNotSupportedException, InvalidDumpFileException,
+  boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed) throws IOException, CloneNotSupportedException, InvalidDumpFileException,
       DumpFileIOException, InvalidHashFileException;
 
   void consumeTable(String genericName, boolean nonDeterministic, boolean failed, long rowCount)

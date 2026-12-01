@@ -223,14 +223,13 @@ public class CopyCommand extends DualDataSourceCommand {
               } catch (SQLException e) {
                 error("The JDBC driver could not read the value of column '" + c.getCanonicalName() + "' on table '"
                     + pair.source.getCanonicalName() + "' as a '" + c.getSerializer().getName()
-                    + "' value. The error happened in row #" + (DF.format(rowsCount) + 1)
-                    + " when the table is sorted by the primary key (" + pkNames + ").");
+                    + "' value. The error happened in row #" + (DF.format(rowsCount) + 1) + ".");
                 throw e;
               } catch (RuntimeException e) {
                 error("Could not serialize the value for column '" + c.getCanonicalName() + "' on table '"
                     + pair.source.getCanonicalName() + "'. The error happened in row #" + (DF.format(rowsCount) + 1)
-                    + " when the table is sorted by the primary key (" + pkNames + "). Is '"
-                    + c.getSerializer().getClass().getSimpleName() + "' the correct serializer for this column?");
+                    + ". Is '" + c.getSerializer().getClass().getSimpleName()
+                    + "' the correct serializer for this column?");
                 throw e;
               }
 

@@ -43,7 +43,8 @@ public class SteppedRangeHashDumpWriter implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher) throws IOException, CloneNotSupportedException {
+  public boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed)
+      throws IOException, CloneNotSupportedException {
     if (row >= this.start && row <= this.end) {
       if (row == this.nextLine) {
         this.w.write(Utl.toHex(hasher.getInProgressDigest()) + " " + row + "\n");

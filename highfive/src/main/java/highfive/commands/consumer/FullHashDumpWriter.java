@@ -35,7 +35,8 @@ public class FullHashDumpWriter implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher) throws IOException, CloneNotSupportedException {
+  public boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed)
+      throws IOException, CloneNotSupportedException {
     this.w.write(Utl.toHex(hasher.getInProgressDigest()) + " " + row + "\n");
     return true;
   }

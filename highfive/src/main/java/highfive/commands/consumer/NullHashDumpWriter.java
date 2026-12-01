@@ -23,7 +23,7 @@ public class NullHashDumpWriter implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher) throws IOException {
+  public boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed) throws IOException {
     return true;
   }
 

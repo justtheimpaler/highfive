@@ -57,7 +57,7 @@ public class HashArtifactFormatTest {
 
   private void checkDump(File file, HashConsumer writer, DumpFileType expectedType) throws Exception {
     try (HashConsumer w = writer) {
-      w.consumeRow(1, row("a", "bc"));
+      w.consumeRow(1, row("a", "bc"), false, false);
     }
     DumpFileReader reader = new DumpFileReader(file);
     try {
@@ -86,14 +86,14 @@ public class HashArtifactFormatTest {
   public void dumpComparisonDetectsFormerFieldBoundaryCollision() throws Exception {
     File full = Files.createFile(temp.resolve("compare.dump")).toFile();
     try (HashConsumer writer = new FullHashDumpWriter("test", full)) {
-      writer.consumeRow(1, row("a", "bc"));
+      writer.consumeRow(1, row("a", "bc"), false, false);
     }
     try (HashComparator comparator = new HashComparator("test", full, null)) {
-      comparator.consumeRow(1, row("ab", "c"));
+      comparator.consumeRow(1, row("ab", "c"), false, false);
       assertFalse(comparator.getStatus().successful());
     }
     try (HashComparator comparator = new HashComparator("test", full, null)) {
-      comparator.consumeRow(1, row("a", "bc"));
+      comparator.consumeRow(1, row("a", "bc"), false, false);
       comparator.consumeTable("test", false, false, 1);
       assertTrue(comparator.getStatus().successful());
     }

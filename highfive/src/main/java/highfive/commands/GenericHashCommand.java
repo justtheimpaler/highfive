@@ -14,9 +14,9 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import highfive.commands.consumer.HashConsumer;
 import highfive.commands.consumer.DumpFileReader.DumpFileIOException;
 import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
+import highfive.commands.consumer.HashConsumer;
 import highfive.exceptions.CouldNotHashException;
 import highfive.exceptions.InvalidConfigurationException;
 import highfive.exceptions.InvalidHashFileException;
@@ -29,6 +29,7 @@ import highfive.model.Identifier;
 import highfive.model.Table;
 import highfive.model.TableHashingMember;
 import highfive.model.TableHashingOrdering;
+import highfive.utils.Utl;
 
 public abstract class GenericHashCommand extends DataSourceCommand {
 
@@ -201,7 +202,7 @@ public abstract class GenericHashCommand extends DataSourceCommand {
           }
 
           rowComparator.next();
-          active = consumer.consumeRow(row, h);
+          active = consumer.consumeRow(row, h, orderingErrors > 0, false);
 
           if (ds.getMaxRows() != null && row >= ds.getMaxRows()) {
             info("    - Limit of " + ds.getMaxRows()
@@ -411,7 +412,13 @@ public abstract class GenericHashCommand extends DataSourceCommand {
     }
 
     public void setColumn(int ordinal, Object value) {
-      this.currentRow[ordinal - 1] = value == null ? null : ("" + value);
+      if (value == null) {
+        this.currentRow[ordinal - 1] = null;
+      } else if (value instanceof byte[]) {
+        this.currentRow[ordinal - 1] = Utl.toHex((byte[]) value);
+      } else {
+        this.currentRow[ordinal - 1] = "" + value;
+      }
     }
 
     public boolean hasValidOrdering() {
@@ -425,7 +432,6 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
         for (int i = 0; i < this.numberOfColumns; i++) {
           boolean indf = isNotDistinctFrom(this.currentRow[i], this.previousRow[i]);
-//          System.out.println(">> comparing " + this.currentRow[i] + " and " + this.previousRow[i] + " --> " + indf);
           if (this.usedForOrdering[i]) {
             equalOrdering = equalOrdering && indf;
           } else {

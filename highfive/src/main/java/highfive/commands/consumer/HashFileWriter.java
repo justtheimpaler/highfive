@@ -45,12 +45,12 @@ public class HashFileWriter implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher)
-      throws IOException, InvalidHashFileException, CloneNotSupportedException {
+  public boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed)
+      throws InvalidHashFileException, CloneNotSupportedException {
     this.lastHasher = hasher;
     if (row % this.sliceSize == 0) {
       String hash = Utl.toHex(hasher.getInProgressDigest());
-      this.hashFile.add(hash, false, false, row, table.getIdentifier().getGenericName());
+      this.hashFile.add(hash, nonDeterministic, failed, row, table.getIdentifier().getGenericName());
       this.lastSavedRow = row;
     }
     return true;

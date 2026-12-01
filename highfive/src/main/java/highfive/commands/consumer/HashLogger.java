@@ -53,7 +53,7 @@ public class HashLogger implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long row, Hasher hasher)
+  public boolean consumeRow(long row, Hasher hasher, boolean nonDeterministic, boolean failed)
       throws IOException, CloneNotSupportedException, InvalidDumpFileException, DumpFileIOException {
     return row < end;
   }

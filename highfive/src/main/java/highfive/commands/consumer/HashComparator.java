@@ -50,7 +50,7 @@ public class HashComparator implements HashConsumer {
   }
 
   @Override
-  public boolean consumeRow(long liveRow, Hasher hasher)
+  public boolean consumeRow(long liveRow, Hasher hasher, boolean nonDeterministic, boolean failed)
       throws IOException, CloneNotSupportedException, InvalidDumpFileException, DumpFileIOException {
     if (this.status != null) {
       return false;
