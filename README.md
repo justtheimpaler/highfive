@@ -697,7 +697,7 @@ when data corruption is detected and it's useful to narrow down the root cause o
 Other stronger algorithms could also be implemented in the future but this version uses this one
 only.
 
-As of version 1.2.10, tables are hashed in batches of 5,000 rows. Each batch produces a separate hash, so a table now may include multiple hashes in the hash file &mdash; one for each batch. This approach, called slicing, protects the hash from collision resistance degradation when covering too many rows of data. The batch size defaults to 5,000 rows and can be configured for each table using the property &lt;datasource>.hashing.slice. As a side effect when a mismatch is found, the failing hash now narrows down the data mismatch to a specific table slice instead of the whole table.
+As of version 1.3.0, tables are hashed in batches of 5,000 rows. Each batch produces a separate hash, so a table now may include multiple hashes in the hash file &mdash; one for each batch. The batch size defaults to 5,000 rows and can be configured for each table using the property &lt;datasource>.hashing.slice. When a mismatch is found, the failing hash now narrows down the data mismatch to a specific table slice instead of the whole table.
 
 ## Appendix A - General Strategy of Analysis Commands
 
