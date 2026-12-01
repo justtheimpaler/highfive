@@ -55,6 +55,7 @@
   </properties>
 
   <dependencies>
+    <!-- Test libraries are resolved through the Maven classpath container in Eclipse. -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
