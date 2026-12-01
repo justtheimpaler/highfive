@@ -176,10 +176,6 @@ public class CopyCommand extends DualDataSourceCommand {
       info("Copying table " + pair.source.renderSQL() + ":");
 
       String stid = this.ds.getDialect().renderSQLTableIdentifier(pair.source);
-      String pkNames = pair.columns.stream().filter(c -> c.source.getPKPosition() != null)
-          .sorted((a, b) -> a.source.getPKPosition().compareTo(b.source.getPKPosition()))
-          .map(c -> this.ds.getDialect().escapeIdentifierAsNeeded(c.source.getCanonicalName()))
-          .collect(Collectors.joining(", "));
       String snames = pair.columns.stream()
           .map(c -> this.ds.getDialect().escapeIdentifierAsNeeded(c.source.getCanonicalName()))
           .collect(Collectors.joining(", "));
@@ -211,9 +207,9 @@ public class CopyCommand extends DualDataSourceCommand {
             PreparedStatement insertPS = this.ds2.getConnection().prepareStatement(insert, ResultSet.TYPE_FORWARD_ONLY,
                 ResultSet.CONCUR_READ_ONLY);
             ResultSet rs = selectPS.executeQuery();) {
-          int logCount = 0;
+          long logCount = 0;
           long currentBatch = 0;
-          int rowsCount = 0;
+          long rowsCount = 0;
           while (rs.next()) {
             int col = 1;
             for (ColumnPair cp : pair.columns) {

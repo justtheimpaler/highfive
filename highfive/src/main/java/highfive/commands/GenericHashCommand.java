@@ -135,8 +135,8 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
     this.ds.getConnection().setAutoCommit(this.ds.getSelectAutoCommit());
 
-    int row = 0;
-    int orderingErrors = 0;
+    long row = 0;
+    long orderingErrors = 0;
     boolean tableConsumed = false;
 
     try (PreparedStatement ps = this.ds.getConnection().prepareStatement(sql, ResultSet.TYPE_FORWARD_ONLY,
@@ -147,7 +147,7 @@ public abstract class GenericHashCommand extends DataSourceCommand {
       }
 
       try (ResultSet rs = ps.executeQuery();) {
-        int logCount = 0;
+        long logCount = 0;
         row = 0;
         orderingErrors = 0;
         boolean active = true;
