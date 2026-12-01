@@ -26,7 +26,6 @@ public class HashFileWriter implements HashConsumer {
     this.lastHasher = null;
     this.table = null;
     this.sliceSize = 0;
-    this.lastSavedRow = -1;
   }
 
   @Override
@@ -34,6 +33,7 @@ public class HashFileWriter implements HashConsumer {
     this.lastHasher = h;
     this.table = table;
     this.sliceSize = sliceSize;
+    this.lastSavedRow = -1;
   }
 
   @Override
