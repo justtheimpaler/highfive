@@ -1,5 +1,11 @@
 # HighFive &mdash; Version History
 
+## 1.3.0 (unreleased):
+
+- **Compatibility break**: New hash file format version 2. The new format adds row and column boundaries and makes version 1 (1.2.x) hash files incompatible with version 2.
+- Adding cummulative hashing verification.
+- Consistent return codes to simplify automation.
+
 ## 1.2.9:
 
 - NUMBER serializer to 'bigdecimal' in Oracle for numeric integers with precision greater than 18 digits.
