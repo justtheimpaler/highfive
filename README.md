@@ -1,3 +1,5 @@
+![HighFice logo](./highfive/logo.png)
+
 # HighFive
 
 HighFive copies data between databases and verifies that the data as been accurately copied. Unlike typical database tools, it functions effectively between databases of the same or different brands.
