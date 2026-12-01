@@ -653,7 +653,7 @@ For example, to set the default slice size to 100,000 for the entire datasource 
 Now, if you want to set the default slice size to 20,000, but use 500 for the table PERSON and 1,600 for the table MAIN_PRODUCT you can use:
 
 ```
-   <datasource>.hashing.slice=100000,PERSON:500,MAIN_PRODUCT:1600
+   <datasource>.hashing.slice=20000,PERSON:500,MAIN_PRODUCT:1600
 ```
 
 **Note:** The verify command requires the slice sizes to match exactly in the source and destination schemas. If you are overriding the default value consider the same settings in both datasources.
