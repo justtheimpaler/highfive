@@ -30,7 +30,7 @@ public abstract class Command {
     return this.commandName;
   }
 
-  public abstract void run()
+  public abstract int run()
       throws InvalidConfigurationException, SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException;
 
@@ -46,7 +46,7 @@ public abstract class Command {
     System.out.println(DF.format(new Date()) + " ERROR - " + s);
   }
 
-  protected void error(final Throwable e) {
+  protected void error(final Exception e) {
     System.out.print(DF.format(new Date()) + " ERROR - ");
     e.printStackTrace(System.out);
   }

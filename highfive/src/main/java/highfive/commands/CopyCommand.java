@@ -28,7 +28,7 @@ public class CopyCommand extends DualDataSourceCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws SQLException, InvalidSchemaException, CouldNotCopyDataException, UnsupportedDatabaseTypeException {
 
     List<String> errors = new ArrayList<>();
@@ -294,6 +294,8 @@ public class CopyCommand extends DualDataSourceCommand {
     }
 
     info("Copy complete -- Grand total of " + DF.format(grandTotalRows) + " row(s) copied");
+
+    return 0;
 
   }
 

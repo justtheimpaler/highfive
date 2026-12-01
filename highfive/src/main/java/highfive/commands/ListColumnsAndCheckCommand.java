@@ -23,7 +23,7 @@ public class ListColumnsAndCheckCommand extends DataSourceCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException, InvalidConfigurationException {
 
     // 1. list types
@@ -74,6 +74,8 @@ public class ListColumnsAndCheckCommand extends DataSourceCommand {
     // 3. Check if all tables have PK and all columns are supported
 
     checkIfHashingAndCopyingIsSupported(tables);
+
+    return 0;
 
   }
 

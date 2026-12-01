@@ -23,7 +23,7 @@ public abstract class DualDataSourceCommand extends DataSourceCommand {
   }
 
   @Override
-  public final void run() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
+  public final int run() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException {
 
@@ -33,7 +33,7 @@ public abstract class DualDataSourceCommand extends DataSourceCommand {
     this.ds2.show("Destination Datasource", true);
     info(" ");
 
-    this.execute();
+    return this.execute();
 
   }
 

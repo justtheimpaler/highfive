@@ -19,12 +19,13 @@ public class HashCommand extends GenericHashCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws NoSuchAlgorithmException, SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       CouldNotHashException, IOException, InvalidHashFileException, InvalidConfigurationException {
 
     try (HashFileWriter hw = new HashFileWriter(this.ds)) {
       super.hashOneSchema(hw);
+      return 0;
     } catch (Exception e) {
       e.printStackTrace(System.out);
       throw new CouldNotHashException(e.getMessage());

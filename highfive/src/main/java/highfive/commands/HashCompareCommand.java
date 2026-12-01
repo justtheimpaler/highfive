@@ -28,7 +28,7 @@ public class HashCompareCommand extends GenericHashCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws NoSuchAlgorithmException, SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       CouldNotHashException, IOException, InvalidHashFileException, InvalidConfigurationException {
 
@@ -52,6 +52,7 @@ public class HashCompareCommand extends GenericHashCommand {
       } else {
         error("Hash dump comparison failed -- " + status.getMessage());
       }
+      return status.successful() ? 0 : 1;
 
     } catch (Exception e) {
       e.printStackTrace(System.out);

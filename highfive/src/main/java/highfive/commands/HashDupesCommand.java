@@ -29,7 +29,7 @@ public class HashDupesCommand extends DataSourceCommand {
   }
 
   @Override
-  public void execute() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
+  public int execute() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException {
 
@@ -80,12 +80,15 @@ public class HashDupesCommand extends DataSourceCommand {
     if (tablesWithDupes == 0) {
       if (failedTables == 0) {
         info("Validation succeeded -- No dupes found in any table.");
+        return 0;
       } else {
         info("Validation failed -- No dupes found in " + tableNames.size() + " table(s), but " + failedTables
             + " table(s) could not be inspected.");
+        return 1;
       }
     } else {
       info("Validation failed -- Dupes were found in " + tablesWithDupes + " out of " + tableNames.size() + " tables.");
+      return 1;
     }
 
   }

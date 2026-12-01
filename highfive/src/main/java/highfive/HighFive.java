@@ -44,8 +44,8 @@ public class HighFive {
       if (args.length == 2 && "listtables".equals(args[0])) {
         Command c = new ListTablesAndCheckCommand(args[1]);
         try {
-          c.run();
-          System.exit(0);
+     int returnCode=     c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error(e.getMessage());
           System.exit(1);
@@ -53,8 +53,8 @@ public class HighFive {
       } else if (args.length == 2 && "listcolumns".equals(args[0])) {
         Command c = new ListColumnsAndCheckCommand(args[1]);
         try {
-          c.run();
-          System.exit(0);
+          int returnCode=     c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error(e.getMessage());
           System.exit(1);
@@ -62,8 +62,8 @@ public class HighFive {
       } else if (args.length == 2 && "hash".equals(args[0])) {
         try {
           Command c = new HashCommand(args[1]);
-          c.run();
-          System.exit(0);
+          int returnCode=c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not hash data: " + e.getMessage());
           System.exit(1);
@@ -71,8 +71,8 @@ public class HighFive {
       } else if (args.length == 2 && "hashdupes".equals(args[0])) {
         try {
           Command c = new HashDupesCommand(args[1]);
-          c.run();
-          System.exit(0);
+          int returnCode=c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not search for hash dupes: " + e.getMessage());
           System.exit(1);
@@ -85,8 +85,8 @@ public class HighFive {
         try {
           HashDumpConfig config = HashDumpConfig.of(args[2]);
           Command c = new HashDumpCommand(args[1], config);
-          c.run();
-          System.exit(0);
+          int returnCode=c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not generate the hashdump: " + e.getMessage());
           System.exit(1);
@@ -96,8 +96,8 @@ public class HighFive {
         try {
           HashDumpConfig config = HashDumpConfig.of(args[2], args[3], args[4]);
           Command c = new HashDumpCommand(args[1], config);
-          c.run();
-          System.exit(0);
+          int returnCode=c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not generate the hashdump: " + e.getMessage());
           System.exit(1);
@@ -107,8 +107,8 @@ public class HighFive {
         try {
           HashDumpConfig config = HashDumpConfig.of(args[2], args[3], args[4], args[5]);
           Command c = new HashDumpCommand(args[1], config);
-          c.run();
-          System.exit(0);
+          int returnCode=c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not generate the hashdump: " + e.getMessage());
           System.exit(1);
@@ -120,8 +120,8 @@ public class HighFive {
         try {
           HashDumpConfig config = HashDumpConfig.forCompare(args[2], args[3]);
           Command c = new HashCompareCommand(args[1], config);
-          c.run();
-          System.exit(0);
+          int returnCode=   c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not generate the hashdump: " + e.getMessage());
           System.exit(1);
@@ -133,8 +133,8 @@ public class HighFive {
         try {
           HashDumpConfig config = HashDumpConfig.forLog(args[2], args[3], args[4]);
           Command c = new HashLoggingCommand(args[1], config);
-          c.run();
-          System.exit(0);
+          int returnCode=   c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not generate the hashdump: " + e.getMessage());
           System.exit(1);
@@ -143,8 +143,8 @@ public class HighFive {
       } else if (args.length == 3 && "verify".equals(args[0])) {
         try {
           Command c = new VerifyCommand(args[1], args[2]);
-          c.run();
-          System.exit(0);
+          int returnCode=     c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not verify data: " + e.getMessage());
           System.exit(1);
@@ -152,8 +152,8 @@ public class HighFive {
       } else if (args.length == 3 && "copy".equals(args[0])) {
         try {
           Command c = new CopyCommand(args[1], args[2]);
-          c.run();
-          System.exit(0);
+          int returnCode=   c.run();
+          System.exit(returnCode);
         } catch (ApplicationException e) {
           error("Could not copy data: " + e.getMessage());
           System.exit(1);

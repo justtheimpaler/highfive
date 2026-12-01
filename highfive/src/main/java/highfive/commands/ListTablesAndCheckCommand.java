@@ -22,7 +22,7 @@ public class ListTablesAndCheckCommand extends DataSourceCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException, InvalidConfigurationException {
 
     // 1. List Tables
@@ -73,6 +73,8 @@ public class ListTablesAndCheckCommand extends DataSourceCommand {
     // 4. Check Hashing Preconditions
 
     checkIfHashingAndCopyingIsSupported(tables);
+
+    return 0;
 
   }
 

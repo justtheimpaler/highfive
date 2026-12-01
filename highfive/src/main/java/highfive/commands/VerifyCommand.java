@@ -25,9 +25,14 @@ public class VerifyCommand extends GenericHashCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws FileNotFoundException, IOException, InvalidHashFileException, NoSuchAlgorithmException, SQLException,
       UnsupportedDatabaseTypeException, InvalidSchemaException, CouldNotHashException, InvalidConfigurationException {
+
+    if (ds.getHashFileName().equals(this.baselineFile)) {
+      throw new InvalidConfigurationException(
+          "Cannot verify the schema against itself -- please specify a different baseline hash file.");
+    }
 
     HashFile existing = HashFile.loadFrom(this.baselineFile);
     HashFile hashFile;
@@ -55,6 +60,7 @@ public class VerifyCommand extends GenericHashCommand {
               ? ", although with warnings, since the hashing ordering was non-deterministic in the source and/or the target databases"
               : "")
           + ".");
+      return 0;
     } else {
       int m = result.getErrors().size();
       error("  A total of " + matched + " table(s) matched and there " + (m == 1 ? "was" : "were") + " " + m
@@ -63,6 +69,7 @@ public class VerifyCommand extends GenericHashCommand {
               ? ", although with warnings, since the hashing ordering was non-deterministic in the source and/or the target databases"
               : "")
           + ".");
+      return 1;
     }
 
   }

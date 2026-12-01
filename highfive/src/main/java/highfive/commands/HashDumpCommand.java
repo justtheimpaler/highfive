@@ -36,7 +36,7 @@ public class HashDumpCommand extends GenericHashCommand {
   }
 
   @Override
-  public void execute()
+  public int execute()
       throws NoSuchAlgorithmException, SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       CouldNotHashException, IOException, InvalidHashFileException, InvalidConfigurationException {
 
@@ -56,6 +56,7 @@ public class HashDumpCommand extends GenericHashCommand {
       if (!status.successful()) {
         error(status.getMessage());
       }
+      return status.successful() ? 0 : 1;
     } catch (Exception e) {
       e.printStackTrace(System.out);
       throw new CouldNotHashException(e.getMessage());

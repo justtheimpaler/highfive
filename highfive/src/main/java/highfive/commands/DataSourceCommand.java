@@ -36,17 +36,17 @@ public abstract class DataSourceCommand extends Command {
   }
 
   @Override
-  public void run() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
+  public int run() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException {
 
     this.ds.show("DataSource");
 
-    this.execute();
+    return this.execute();
 
   }
 
-  public abstract void execute() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
+  public abstract int execute() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException;
 

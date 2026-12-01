@@ -15,6 +15,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import highfive.commands.consumer.HashConsumer;
+import highfive.commands.consumer.DumpFileReader.DumpFileIOException;
+import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
 import highfive.exceptions.CouldNotHashException;
 import highfive.exceptions.InvalidConfigurationException;
 import highfive.exceptions.InvalidHashFileException;
@@ -184,11 +186,6 @@ public abstract class GenericHashCommand extends DataSourceCommand {
             consumer.consumeValue(row, c, bytes, h);
             col++;
           }
-          if (ds.getMaxRows() != null && row >= ds.getMaxRows()) {
-            info("    - Limit of " + ds.getMaxRows()
-                + " rows (max.rows) reached when reading this table -- moving on to the next table.");
-            break;
-          }
 
           boolean hasValidOrdering = rowComparator.hasValidOrdering();
           if (!hasValidOrdering) {
@@ -206,6 +203,12 @@ public abstract class GenericHashCommand extends DataSourceCommand {
           rowComparator.next();
           active = consumer.consumeRow(row, h);
 
+          if (ds.getMaxRows() != null && row >= ds.getMaxRows()) {
+            info("    - Limit of " + ds.getMaxRows()
+                + " rows (max.rows) reached when reading this table -- moving on to the next table.");
+            break;
+          }
+
         }
 
         if (orderingErrors > 0) {
@@ -222,7 +225,8 @@ public abstract class GenericHashCommand extends DataSourceCommand {
 
         info("    " + DF.format(row) + " row(s) read");
 
-      } catch (Throwable e) {
+      } catch (IOException | CloneNotSupportedException | InvalidDumpFileException | DumpFileIOException
+          | InvalidHashFileException e) {
         e.printStackTrace(System.out);
         info("tableConsumed=" + tableConsumed);
         if (!tableConsumed) {
@@ -234,6 +238,7 @@ public abstract class GenericHashCommand extends DataSourceCommand {
           }
         }
         info("    Failed to read table " + tn.getGenericName() + " -- skipped");
+        throw new CouldNotHashException("Failed to read table " + tn.getGenericName() + " -- skipped");
       }
     }
   }
