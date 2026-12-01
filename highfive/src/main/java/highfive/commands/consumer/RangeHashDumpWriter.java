@@ -19,7 +19,7 @@ public class RangeHashDumpWriter implements HashConsumer {
 
   public RangeHashDumpWriter(String tableName, File f, long start, long end) throws IOException {
     this.w = new BufferedWriter(new FileWriter(f));
-    this.w.write("# table: " + tableName + " (rows " + start + "-" + end + ")\n");
+    this.w.write("# table: " + tableName + " (rows " + start + "-" + end + ")" + DumpFileReader.FORMAT_SUFFIX + "\n");
     this.start = start;
     this.end = end;
   }

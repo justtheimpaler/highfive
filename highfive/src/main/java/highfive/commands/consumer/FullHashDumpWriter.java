@@ -18,7 +18,7 @@ public class FullHashDumpWriter implements HashConsumer {
   public FullHashDumpWriter(String tableName, File f) throws IOException {
     super();
     this.w = new BufferedWriter(new FileWriter(f));
-    this.w.write("# table: " + tableName + " (whole table)\n");
+    this.w.write("# table: " + tableName + " (whole table)" + DumpFileReader.FORMAT_SUFFIX + "\n");
   }
 
   @Override

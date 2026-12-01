@@ -157,6 +157,7 @@ public abstract class GenericHashCommand extends DataSourceCommand {
             logCount = 0;
           }
 
+          h.startRow();
           consumer.consumeValueHeader(row);
           int col = 1;
           byte[] bytes = null;

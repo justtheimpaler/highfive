@@ -8,9 +8,13 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import highfive.model.Hasher;
+
 public class DumpFileReader {
 
   private static final Logger log = Logger.getLogger(DumpFileReader.class.getName());
+
+  public static final String FORMAT_SUFFIX = " [highfive-hash-format: " + Hasher.FORMAT_VERSION + "]";
 
   private File f;
   private BufferedReader r;
@@ -33,9 +37,18 @@ public class DumpFileReader {
     this.hash = null;
     try {
       this.r = new BufferedReader(new FileReader(this.f));
-      this.metadata = readHeader();
     } catch (IOException e) {
       throw new DumpFileIOException(e);
+    }
+    try {
+      this.metadata = readHeader();
+    } catch (InvalidDumpFileException | DumpFileIOException e) {
+      try {
+        this.r.close();
+      } catch (IOException closeError) {
+        e.addSuppressed(closeError);
+      }
+      throw e;
     }
   }
 
@@ -148,16 +161,21 @@ public class DumpFileReader {
     }
 
     public static DumpFileMetaData parseHeader(final String header) throws InvalidDumpFileException {
+      if (!header.endsWith(FORMAT_SUFFIX)) {
+        throw new InvalidDumpFileException("Unsupported or missing hash format version in dump file. "
+            + "Regenerate the baseline dump with this version of HighFive.");
+      }
+      String tableHeader = header.substring(0, header.length() - FORMAT_SUFFIX.length());
       DumpFileMetaData m;
-      m = isWholeTable(header);
+      m = isWholeTable(tableHeader);
       if (m != null) {
         return m;
       }
-      m = isRangedTable(header);
+      m = isRangedTable(tableHeader);
       if (m != null) {
         return m;
       }
-      m = isSteppedTable(header);
+      m = isSteppedTable(tableHeader);
       if (m != null) {
         return m;
       }

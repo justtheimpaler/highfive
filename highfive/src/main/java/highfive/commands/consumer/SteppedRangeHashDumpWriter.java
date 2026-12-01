@@ -21,7 +21,8 @@ public class SteppedRangeHashDumpWriter implements HashConsumer {
 
   public SteppedRangeHashDumpWriter(String tableName, File f, long start, long end, long step) throws IOException {
     this.w = new BufferedWriter(new FileWriter(f));
-    this.w.write("# table: " + tableName + " (rows " + start + "-" + end + ", step " + step + ")\n");
+    this.w.write("# table: " + tableName + " (rows " + start + "-" + end + ", step " + step + ")"
+        + DumpFileReader.FORMAT_SUFFIX + "\n");
     this.start = start;
     this.end = end;
     this.step = step;
