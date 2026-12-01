@@ -1,17 +1,17 @@
 package highfive.commands.consumer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import highfive.commands.consumer.DumpFileReader.DumpFileType;
 import highfive.commands.consumer.DumpFileReader.InvalidDumpFileException;
@@ -21,11 +21,11 @@ import highfive.model.Hasher;
 
 public class HashArtifactFormatTest {
 
-  @Rule
-  public TemporaryFolder temp = new TemporaryFolder();
+  @TempDir
+  Path temp;
 
   private File file(String name, String contents) throws Exception {
-    File file = temp.newFile(name);
+    File file = Files.createFile(temp.resolve(name)).toFile();
     Files.write(file.toPath(), contents.getBytes(StandardCharsets.UTF_8));
     return file;
   }
@@ -74,17 +74,17 @@ public class HashArtifactFormatTest {
 
   @Test
   public void allDumpWritersProduceReadableVersionedHeaders() throws Exception {
-    File full = temp.newFile("full.dump");
+    File full = Files.createFile(temp.resolve("full.dump")).toFile();
     checkDump(full, new FullHashDumpWriter("test", full), DumpFileType.FULL);
-    File range = temp.newFile("range.dump");
+    File range = Files.createFile(temp.resolve("range.dump")).toFile();
     checkDump(range, new RangeHashDumpWriter("test", range, 1, 2), DumpFileType.RANGED);
-    File stepped = temp.newFile("stepped.dump");
+    File stepped = Files.createFile(temp.resolve("stepped.dump")).toFile();
     checkDump(stepped, new SteppedRangeHashDumpWriter("test", stepped, 1, 2, 1), DumpFileType.STEPPED);
   }
 
   @Test
   public void dumpComparisonDetectsFormerFieldBoundaryCollision() throws Exception {
-    File full = temp.newFile("compare.dump");
+    File full = Files.createFile(temp.resolve("compare.dump")).toFile();
     try (HashConsumer writer = new FullHashDumpWriter("test", full)) {
       writer.consumeRow(1, row("a", "bc"));
     }

@@ -1,7 +1,7 @@
 package highfive.commands;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
@@ -11,15 +11,16 @@ import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import highfive.commands.consumer.HashFileWriter;
 import highfive.model.Column;
@@ -34,11 +35,11 @@ import highfive.utils.Utl;
 
 public class GenericHashCommandTest {
 
-  @Rule
-  public TemporaryFolder temp = new TemporaryFolder();
+  @TempDir
+  Path temp;
 
   private HashFile hashRow(String fileName, String first, String second) throws Exception {
-    File file = temp.newFile(fileName);
+    File file = Files.createFile(temp.resolve(fileName)).toFile();
     DataSource ds = mock(DataSource.class);
     Dialect dialect = mock(Dialect.class);
     Connection connection = mock(Connection.class);

@@ -1,13 +1,14 @@
 package highfive.model;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class HasherTest {
 
@@ -61,10 +62,10 @@ public class HasherTest {
     assertArrayEquals(MessageDigest.getInstance("SHA-256").digest(bothRows), hasher.close());
   }
 
-  @Test(expected = RuntimeException.class)
+  @Test
   public void cannotStartRowAfterClosing() throws Exception {
     Hasher hasher = new Hasher();
     hasher.close();
-    hasher.startRow();
+    assertThrows(RuntimeException.class, () -> hasher.startRow());
   }
 }
