@@ -6,10 +6,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.logging.Logger;
 
+import highfive.model.DataSource;
 import highfive.model.Serializer;
 
 public class LocalDateTimeSerializer extends Serializer<LocalDateTime> {
+
+  private static final Logger log = Logger.getLogger(LocalDateTimeSerializer.class.getName());
 
   private int decimalPlaces;
   private DateTimeFormatter formatter;
@@ -28,7 +32,10 @@ public class LocalDateTimeSerializer extends Serializer<LocalDateTime> {
       this.value = null;
       return null;
     }
-    return this.formatter.format(this.value).getBytes(StandardCharsets.UTF_8);
+    String f = this.formatter.format(this.value);
+    log.info("LocalDateTimeSerializer.read: value=" + this.value + ", formatted=" + f + ", bytes="
+        + f.getBytes(StandardCharsets.UTF_8).length);
+    return f.getBytes(StandardCharsets.UTF_8);
 
   }
 

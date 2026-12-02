@@ -78,7 +78,7 @@ public class PostgreSQLDialect extends Dialect {
         .collect(Collectors.toMap(x -> x.getCanonicalName(), x -> x.getPosition()));
 
     List<Column> columns = new ArrayList<>();
-    String sql = "select column_name, data_type, character_maximum_length, numeric_precision, numeric_scale\n"
+    String sql = "select column_name, data_type, character_maximum_length, numeric_precision, numeric_scale, datetime_precision\n"
         + "from information_schema.columns where table_schema = ? and table_name = ?";
     super.ds.logSQL(sql);
     try (PreparedStatement ps = conn.prepareStatement(sql);) {
@@ -93,9 +93,12 @@ public class PostgreSQLDialect extends Dialect {
             boolean unsigned = false;
             Integer len = readInt(rs, col++);
             BigInteger length = len == null ? null : BigInteger.valueOf(len.longValue());
-            Integer precision = readInt(rs, col++);
+            Integer numericPrecision = readInt(rs, col++);
             Integer scale = readInt(rs, col++);
+            Integer dateTimePrecision = readInt(rs, col++);
             Integer pkPosition = pkByName.get(name);
+            Integer precision = type != null && type.toLowerCase().startsWith("timestamp") ? dateTimePrecision
+                : numericPrecision;
             String renderedType = renderType(name, type, length, precision, scale);
             Serializer<?> serializer = super.getSerializer(renderedType, tn, name, type, unsigned, length, precision,
                 scale);
@@ -198,6 +201,7 @@ public class PostgreSQLDialect extends Dialect {
   @Override
   protected Serializer<?> getDefaultSerializer(Identifier table, String name, String type, boolean unsigned,
       BigInteger maxLength, Integer precision, Integer scale) throws UnsupportedDatabaseTypeException {
+    log.info("getDefaultSerializer: table=" + table + ", name=" + name + ", type=" + type + ", precision=" + precision);
     if ("character".equals(type) || "character varying".equals(type) || "text".equals(type)) {
       return new StringSerializer();
     } else if ("smallint".equals(type) || "integer".equals(type)) {
@@ -208,7 +212,6 @@ public class PostgreSQLDialect extends Dialect {
       return new BigDecimalSerializer();
     } else if ("real".equals(type) || "double precision".equals(type)) {
       return new DoubleSerializer();
-
     } else if ("date".equals(type)) {
       return new LocalDateSerializer();
     } else if ("timestamp without time zone".equals(type)) {
