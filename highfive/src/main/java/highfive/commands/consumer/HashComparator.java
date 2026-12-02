@@ -52,7 +52,7 @@ public class HashComparator implements HashConsumer {
   @Override
   public boolean consumeRow(long liveRow, Hasher hasher, boolean nonDeterministic, boolean failed)
       throws IOException, CloneNotSupportedException, InvalidDumpFileException, DumpFileIOException {
-    if (this.status != null) {
+    if (rejectUnreliableComparison(nonDeterministic, failed) || this.status != null) {
       return false;
     }
     while (!this.beof && (b.atStart() || b.getRow() < liveRow)) {
@@ -133,7 +133,7 @@ public class HashComparator implements HashConsumer {
   @Override
   public void consumeTable(String genericName, boolean nonDeterministic, boolean failed, long rowCount)
       throws InvalidHashFileException {
-    if (this.status != null) {
+    if (rejectUnreliableComparison(nonDeterministic, failed) || this.status != null) {
       return;
     }
     if (!this.beof) {
@@ -149,6 +149,20 @@ public class HashComparator implements HashConsumer {
                 + b.getMetadata().getStart() + "-" + b.getMetadata().getEnd() + ").");
       }
     }
+  }
+
+  private boolean rejectUnreliableComparison(boolean nonDeterministic, boolean failed) {
+    if (!nonDeterministic && !failed) {
+      return false;
+    }
+    // Reliability errors must override an earlier partial success, but failures stay final.
+    if (this.status == null || this.status.successful()) {
+      String reason = failed ? "failed to read and inspect the live table"
+          : "the hashing ordering is non-deterministic in the live table";
+      this.status = ExecutionStatus.failure("Failed to compare hashes for the table '" + this.tableName
+          + "'; " + reason + ".");
+    }
+    return true;
   }
 
   @Override
