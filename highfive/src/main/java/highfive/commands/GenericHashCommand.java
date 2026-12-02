@@ -89,8 +89,6 @@ public abstract class GenericHashCommand extends DataSourceCommand {
       cnt++;
     }
 
-    info("  Data hashes generated to: " + this.ds.getHashFileName());
-
   }
 
   protected Identifier findTable(String tableName, List<Identifier> tableNames) {

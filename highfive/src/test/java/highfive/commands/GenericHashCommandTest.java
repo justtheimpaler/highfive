@@ -69,6 +69,7 @@ public class GenericHashCommandTest {
     doNothing().when(command).info(anyString());
     try (HashFileWriter writer = new HashFileWriter(ds)) {
       command.hashOneTable(table, writer, 5000);
+      writer.complete();
     }
     return HashFile.loadFrom(file.getPath());
   }

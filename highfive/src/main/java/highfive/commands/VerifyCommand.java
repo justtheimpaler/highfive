@@ -39,6 +39,8 @@ public class VerifyCommand extends GenericHashCommand {
 
     try (HashFileWriter hw = new HashFileWriter(this.ds)) {
       super.hashOneSchema(hw);
+      hw.complete();
+      info("  Data hashes generated to: " + this.ds.getHashFileName());
       hashFile = hw.getHashFile();
     } catch (Exception e) {
       e.printStackTrace(System.out);
