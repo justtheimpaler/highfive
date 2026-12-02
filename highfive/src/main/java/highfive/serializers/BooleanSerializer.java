@@ -3,6 +3,7 @@ package highfive.serializers;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 
 import highfive.model.Serializer;
 
@@ -34,7 +35,11 @@ public class BooleanSerializer extends Serializer<Boolean> {
 
   @Override
   public void set(PreparedStatement ps, int ordinal) throws SQLException {
-    ps.setBoolean(ordinal, value);
+    if (value == null) {
+      ps.setNull(ordinal, Types.BOOLEAN);
+    } else {
+      ps.setBoolean(ordinal, value);
+    }
   }
 
 }

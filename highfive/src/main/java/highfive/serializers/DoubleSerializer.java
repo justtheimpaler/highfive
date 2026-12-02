@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 
 import highfive.model.Serializer;
 
@@ -35,7 +36,11 @@ public class DoubleSerializer extends Serializer<Double> {
 
   @Override
   public void set(PreparedStatement ps, int ordinal) throws SQLException {
-    ps.setDouble(ordinal, value);
+    if (value == null) {
+      ps.setNull(ordinal, Types.DOUBLE);
+    } else {
+      ps.setDouble(ordinal, value);
+    }
   }
 
 }
