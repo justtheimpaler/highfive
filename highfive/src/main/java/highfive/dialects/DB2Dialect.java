@@ -143,7 +143,7 @@ public class DB2Dialect extends Dialect {
     } else if ("TIME".equals(type)) {
       return new DB2LocalTimeSerializer();
     } else if ("TIMESTAMP".equals(type)) {
-      return new DB2LocalDateTimeSerializer();
+      return new DB2LocalDateTimeSerializer(precision == null ? 6 : precision);
     } else if ("BLOB".equals(type)) {
       return new ByteArraySerializer();
     } else if ("XML".equals(type)) {

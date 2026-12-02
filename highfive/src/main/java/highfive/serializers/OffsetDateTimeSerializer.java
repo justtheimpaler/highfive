@@ -1,21 +1,24 @@
 package highfive.serializers;
 
-import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 
 import highfive.model.Serializer;
 
 public class OffsetDateTimeSerializer extends Serializer<OffsetDateTime> {
 
-  private static ByteBuffer LB = ByteBuffer.allocate(Long.BYTES);
-
+  private int decimalPlaces;
+  private DateTimeFormatter formatter;
   private OffsetDateTime value;
 
-  public OffsetDateTimeSerializer() {
+  public OffsetDateTimeSerializer(int decimalPlaces) {
     super(false);
+    this.decimalPlaces = decimalPlaces;
+    this.formatter = DateTimeFormatter.ofPattern(offsetDateTimePattern(this.decimalPlaces));
   }
 
   @Override
@@ -25,8 +28,7 @@ public class OffsetDateTimeSerializer extends Serializer<OffsetDateTime> {
       this.value = null;
       return null;
     }
-    LB.putLong(0, this.value.toEpochSecond());
-    return LB.array();
+    return this.formatter.format(this.value).getBytes(StandardCharsets.UTF_8);
   }
 
   @Override
@@ -37,6 +39,22 @@ public class OffsetDateTimeSerializer extends Serializer<OffsetDateTime> {
   @Override
   public void set(PreparedStatement ps, int ordinal) throws SQLException {
     ps.setObject(ordinal, value);
+  }
+
+  public static String offsetDateTimePattern(int decimalPlaces) {
+    if (decimalPlaces < 0 || decimalPlaces > 9) {
+      throw new IllegalArgumentException("decimalPlaces must be between 0 and 9");
+    }
+    StringBuilder pattern = new StringBuilder("uuuu-MM-dd HH:mm:ss");
+    if (decimalPlaces > 0) {
+      pattern.append('.');
+      for (int i = 0; i < decimalPlaces; i++) {
+        pattern.append('S');
+      }
+    }
+    // ISO-style offset, such as Z or +05:30
+    pattern.append("XXX");
+    return pattern.toString();
   }
 
 }

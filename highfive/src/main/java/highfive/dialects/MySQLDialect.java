@@ -156,9 +156,9 @@ public class MySQLDialect extends Dialect {
     } else if ("date".equals(type)) {
       return new LocalDateSerializer();
     } else if ("datetime".equals(type)) {
-      return new LocalDateTimeSerializer();
+      return new LocalDateTimeSerializer(precision == null ? 0 : precision);
     } else if ("timestamp".equals(type)) {
-      return new OffsetDateTimeSerializer();
+      return new OffsetDateTimeSerializer(precision == null ? 0 : precision);
     } else if ("time".equals(type)) {
       return new LocalTimeSerializer();
     } else if ("year".equals(type)) {

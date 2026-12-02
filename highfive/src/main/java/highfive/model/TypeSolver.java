@@ -18,7 +18,7 @@ public class TypeSolver {
       throw new RuntimeException("Cannot add a rule with no serializer name.");
     }
     String javaType = serializerName.trim().toLowerCase();
-    Serializer<?> s = Serializer.find(javaType);
+    Serializer<?> s = Serializer.get(javaType);
     if (s == null) {
       throw new JavaTypeNotSupportedException("Java type '" + javaType + "' is not supported in the type rules.");
     }

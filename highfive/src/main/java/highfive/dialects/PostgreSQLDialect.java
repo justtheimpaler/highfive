@@ -212,9 +212,9 @@ public class PostgreSQLDialect extends Dialect {
     } else if ("date".equals(type)) {
       return new LocalDateSerializer();
     } else if ("timestamp without time zone".equals(type)) {
-      return new LocalDateTimeSerializer();
+      return new LocalDateTimeSerializer(precision == null ? 0 : precision);
     } else if ("timestamp with time zone".equals(type)) {
-      return new OffsetDateTimeSerializer();
+      return new OffsetDateTimeSerializer(precision == null ? 0 : precision);
     } else if ("time without time zone".equals(type)) {
       return new LocalTimeSerializer();
     } else if ("time with time zone".equals(type) || "interval".equals(type)) {

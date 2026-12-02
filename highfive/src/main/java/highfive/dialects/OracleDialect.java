@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import highfive.exceptions.InvalidSchemaException;
@@ -163,8 +165,14 @@ public class OracleDialect extends Dialect {
     return s;
   }
 
+  private static final Pattern TIMESTAMP_PATTERN = Pattern.compile("^TIMESTAMP(?:\\((\\d+)\\))?$");
+  private static final Pattern TIMESTAMP_TZ_PATTERN = Pattern.compile("^TIMESTAMP(?:\\((\\d+)\\))?$ WITH TIME ZONE$");
+  private static final Pattern TIMESTAMP_LTZ_PATTERN = Pattern
+      .compile("^TIMESTAMP(?:\\((\\d+)\\))?$ WITH LOCAL TIME ZONE$");
+
   private Serializer<?> computeDefaultSerializer(Identifier table, String name, String type, Integer precision,
       Integer scale) throws UnsupportedDatabaseTypeException {
+    Matcher m;
     if (type == null) {
       throw new UnsupportedDatabaseTypeException(
           "Unsupported column type for column " + name + " in table " + table + ": " + type);
@@ -189,13 +197,16 @@ public class OracleDialect extends Dialect {
     } else if ("FLOAT".equals(type) || "BINARY_FLOAT".equals(type) || "BINARY_DOUBLE".equals(type)) {
       return new DoubleSerializer();
     } else if ("DATE".equals(type)) {
-      return new LocalDateTimeSerializer();
-    } else if (type.matches("^TIMESTAMP\\(\\d+\\)$")) {
-      return new LocalDateTimeSerializer();
-    } else if (type.matches("^TIMESTAMP\\(\\d+\\) WITH TIME ZONE$")) {
-      return new ZonedDateTimeSerializer();
-    } else if (type.matches("^TIMESTAMP\\(\\d+\\) WITH LOCAL TIME ZONE$")) {
-      return new ZonedDateTimeSerializer();
+      return new LocalDateTimeSerializer(0);
+    } else if ((m = TIMESTAMP_PATTERN.matcher(type)).matches()) {
+      int decimalPlaces = m.group(1) == null ? 6 : Integer.parseInt(m.group(1));
+      return new LocalDateTimeSerializer(decimalPlaces);
+    } else if ((m = TIMESTAMP_TZ_PATTERN.matcher(type)).matches()) {
+      int decimalPlaces = m.group(1) == null ? 6 : Integer.parseInt(m.group(1));
+      return new ZonedDateTimeSerializer(decimalPlaces);
+    } else if ((m = TIMESTAMP_LTZ_PATTERN.matcher(type)).matches()) {
+      int decimalPlaces = m.group(1) == null ? 6 : Integer.parseInt(m.group(1));
+      return new ZonedDateTimeSerializer(decimalPlaces);
     } else if ("RAW".equals(type) || "BLOB".equals(type) || "LONG RAW".equals(type)) {
       return new ByteArraySerializer();
     }

@@ -162,10 +162,14 @@ public class SQLServerDialect extends Dialect {
       return new DoubleSerializer();
     } else if ("date".equals(type)) {
       return new LocalDateSerializer();
-    } else if ("datetime".equals(type) || "smalldatetime".equals(type) || "datetime2".equals(type)) {
-      return new LocalDateTimeSerializer();
+    } else if ("datetime".equals(type)) {
+      return new LocalDateTimeSerializer(3);
+    } else if ("datetime2".equals(type)) {
+      return new LocalDateTimeSerializer(precision == null ? 7 : precision);
+    } else if ("smalldatetime".equals(type)) {
+      return new LocalDateTimeSerializer(0);
     } else if ("datetimeoffset".equals(type)) {
-      return new OffsetDateTimeSerializer();
+      return new OffsetDateTimeSerializer(precision == null ? 7 : precision);
     } else if ("time".equals(type)) {
       return new LocalTimeSerializer();
     } else if ("binary".equals(type) || "varbinary".equals(type)) {

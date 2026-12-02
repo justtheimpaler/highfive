@@ -3,8 +3,6 @@ package highfive.model;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
 
 import highfive.serializers.BigDecimalSerializer;
 import highfive.serializers.BigIntegerSerializer;
@@ -19,6 +17,8 @@ import highfive.serializers.LongSerializer;
 import highfive.serializers.OffsetDateTimeSerializer;
 import highfive.serializers.StringSerializer;
 import highfive.serializers.ZonedDateTimeSerializer;
+import highfive.utils.Utl;
+import highfive.utils.Utl.NameAndPrecision;
 
 public abstract class Serializer<T> {
 
@@ -31,35 +31,44 @@ public abstract class Serializer<T> {
     this.canUseACollation = canUseACollation;
   }
 
-  public static Map<String, Serializer<?>> ALL = new HashMap<>();
+  // name format is: <type>(<precision>)
+  public static Serializer<?> get(final String name) {
 
-  private static void add(final Serializer<?>... serializers) {
-    for (Serializer<?> s : serializers) {
-      ALL.put(s.name, s);
-    }
-  }
-
-  static {
-    add(new BigDecimalSerializer(), //
-        new BigIntegerSerializer(), //
-        new BooleanSerializer(), //
-        new ByteArraySerializer(), //
-        new DoubleSerializer(), //
-        new IntegerSerializer(), //
-        new LocalDateSerializer(), //
-        new LocalDateTimeSerializer(), //
-        new LocalTimeSerializer(), //
-        new LongSerializer(), //
-        new OffsetDateTimeSerializer(), //
-        new StringSerializer(), //
-        new ZonedDateTimeSerializer());
-  }
-
-  public static Serializer<?> find(final String name) {
     if (name == null) {
       return null;
     }
-    return ALL.get(name.toLowerCase());
+
+    NameAndPrecision np = Utl.parseNameAndPrecision(name);
+    switch (np.getName().toLowerCase()) {
+    case "bigdecimal":
+      return new BigDecimalSerializer();
+    case "biginteger":
+      return new BigIntegerSerializer();
+    case "boolean":
+      return new BooleanSerializer();
+    case "bytearray":
+      return new ByteArraySerializer();
+    case "double":
+      return new DoubleSerializer();
+    case "integer":
+      return new IntegerSerializer();
+    case "localdate":
+      return new LocalDateSerializer();
+    case "localdatetime":
+      return new LocalDateTimeSerializer(np.getPrecision());
+    case "localtime":
+      return new LocalTimeSerializer();
+    case "long":
+      return new LongSerializer();
+    case "offsetdatetime":
+      return new OffsetDateTimeSerializer(np.getPrecision());
+    case "string":
+      return new StringSerializer();
+    case "zoneddatetime":
+      return new ZonedDateTimeSerializer(np.getPrecision());
+    }
+
+    return null;
   }
 
   public String getName() {
