@@ -113,6 +113,10 @@ create table "Invoice" (
 In practice cases like these ones would be extremely rare. They are not cases that we will be encounter
 often &mdash; or at all &mdash; in business-grade databases.
 
+### 7. DB2 TIMESTAMP Values are limited to 9 decimal places
+
+Since this app uses java.time.* classes to read and write TIMESTAMP values these are limited to 9 decimal places. A DB2 TIMESTAMP can store up to 12 decimal places (picoseconds) and the last three are not supported; values will be truncated to 9 decimal places when hashing and copying.
+
 ## Usage
 
 To use this tool you need:
@@ -141,13 +145,15 @@ The following table includes a sample list of JDBC drivers available in [Maven C
 | -- | -- |
 | Oracle | https://repo1.maven.org/maven2/com/oracle/database/jdbc/ojdbc8/19.3.0.0/ojdbc8-19.3.0.0.jar |
 | DB2 LUW | https://repo1.maven.org/maven2/com/ibm/db2/jcc/11.5.9.0/jcc-11.5.9.0.jar |
-| PostgreSQL | https://repo1.maven.org/maven2/org/postgresql/postgresql/42.3.3/postgresql-42.3.3.jar |
+| PostgreSQL | https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar |
 | SQL Server | https://repo1.maven.org/maven2/com/microsoft/sqlserver/mssql-jdbc/12.2.0.jre8/mssql-jdbc-12.2.0.jre8.jar |
-| MySQL | https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.28/mysql-connector-java-8.0.28.jar |
-| MariaDB | https://repo1.maven.org/maven2/org/mariadb/jdbc/mariadb-java-client/2.2.5/mariadb-java-client-2.2.5.jar |
+| MySQL | https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar |
+| MariaDB | https://repo.maven.apache.org/maven2/org/mariadb/jdbc/mariadb-java-client/3.5.11/mariadb-java-client-3.5.11.jar |
 
-**Note**: This is just a sample list of relatively old drivers. There are much newer versions of
-them available for download. Make sure you download a driver for the Java version you are using.
+**Note**: Use a maintained driver compatible with your Java and database versions. The PostgreSQL,
+MySQL, and MariaDB versions above were checked for known CVEs and Java 8 loading compatibility
+on December 2, 2026. Recheck security advisories before deployment; a clean check does not
+guarantee that future vulnerabilities will not be discovered.
 
 ### Step 3 - Configuration
 
@@ -173,7 +179,7 @@ src.schema=mychema
 
 # My new database
 
-dest.driver.jar=./lib/postgresql-42.2.5.jar
+dest.driver.jar=./lib/postgresql-42.7.15.jar
 dest.driver.class=org.postgresql.Driver
 dest.url=jdbc:postgresql://...
 dest.username=otheruser
@@ -238,6 +244,9 @@ The analysis commands are used to find out the exact differences between two tab
 
 The use of these commands is explained in more detail in [General Strategy of Analysis Commands](#appendix-a---general-strategy-of-analysis-commands).
 
+## Automation and Shell Integration
+
+All commands return code 0 when successful and a code different from zero when failing. These return codes can help in automation or for other unattended executions.
 
 ## Examples
 
