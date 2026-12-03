@@ -201,7 +201,7 @@ public class PostgreSQLDialect extends Dialect {
   @Override
   protected Serializer<?> getDefaultSerializer(Identifier table, String name, String type, boolean unsigned,
       BigInteger maxLength, Integer precision, Integer scale) throws UnsupportedDatabaseTypeException {
-    log.info("getDefaultSerializer: table=" + table + ", name=" + name + ", type=" + type + ", precision=" + precision);
+//    log.info("getDefaultSerializer: table=" + table + ", name=" + name + ", type=" + type + ", precision=" + precision);
     if ("character".equals(type) || "character varying".equals(type) || "text".equals(type)) {
       return new StringSerializer();
     } else if ("smallint".equals(type) || "integer".equals(type)) {

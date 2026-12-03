@@ -33,8 +33,8 @@ public class LocalDateTimeSerializer extends Serializer<LocalDateTime> {
       return null;
     }
     String f = this.formatter.format(this.value);
-    log.info("LocalDateTimeSerializer.read: value=" + this.value + ", formatted=" + f + ", bytes="
-        + f.getBytes(StandardCharsets.UTF_8).length);
+//    log.info("LocalDateTimeSerializer.read: value=" + this.value + ", formatted=" + f + ", bytes="
+//        + f.getBytes(StandardCharsets.UTF_8).length);
     return f.getBytes(StandardCharsets.UTF_8);
 
   }
