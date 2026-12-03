@@ -223,11 +223,9 @@ public class SQLServerDialect extends Dialect {
 
   @Override
   public String escapeIdentifierAsNeeded(final String canonicalName) {
-    if (canonicalName.matches("^[A-Za-z0-9_]+$") && !MUST_ESCAPE.contains(canonicalName)) {
-      return canonicalName;
-    } else {
-      return "\"" + canonicalName.replace("\"", "\"\"").replace("'", "''") + "\"";
-    }
+    // Always escape identifiers instead of maintaining a small keyword exception
+    // list.
+    return "\"" + canonicalName.replace("\"", "\"\"").replace("'", "''") + "\"";
   }
 
   @Override

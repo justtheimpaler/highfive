@@ -171,11 +171,9 @@ public class DB2Dialect extends Dialect {
 
   @Override
   public String escapeIdentifierAsNeeded(String canonicalName) {
-    if (canonicalName.matches("^[A-Z0-9_]+$")) {
-      return canonicalName;
-    } else {
-      return "\"" + canonicalName.replace("\"", "\"\"") + "\"";
-    }
+    // Always escape identifiers instead of maintaining a small keyword exception
+    // list.
+    return "\"" + canonicalName.replace("\"", "\"\"") + "\"";
   }
 
   @Override

@@ -289,11 +289,9 @@ public class PostgreSQLDialect extends Dialect {
 
   @Override
   public String escapeIdentifierAsNeeded(String canonicalName) {
-    if (canonicalName.matches("^[a-z0-9_]+$") && !MUST_ESCAPE.contains(canonicalName)) {
-      return canonicalName;
-    } else {
-      return "\"" + canonicalName.replace("\"", "\"\"") + "\"";
-    }
+    // Always escape identifiers instead of maintaining a small keyword exception
+    // list.
+    return "\"" + canonicalName.replace("\"", "\"\"") + "\"";
   }
 
   @Override
