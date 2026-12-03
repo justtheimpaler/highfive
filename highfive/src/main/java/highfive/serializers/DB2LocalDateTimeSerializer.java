@@ -48,7 +48,7 @@ public class DB2LocalDateTimeSerializer extends Serializer<LocalDateTime> {
     }
     // DB2 supports up to 12 decimal places but Java (and other databases) can only
     // handle up to 9, so we round up to 9 if the user specifies a higher value
-    decimalPlaces = Math.max(decimalPlaces, 9);
+    decimalPlaces = Math.min(decimalPlaces, 9);
     StringBuilder pattern = new StringBuilder("uuuu-MM-dd HH:mm:ss");
     if (decimalPlaces > 0) {
       pattern.append('.');
