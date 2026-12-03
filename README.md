@@ -113,9 +113,11 @@ create table "Invoice" (
 In practice cases like these ones would be extremely rare. They are not cases that we will be encounter
 often &mdash; or at all &mdash; in business-grade databases.
 
-### 7. DB2 TIMESTAMP Values are limited to 9 decimal places
+### 7. DB2 TIMESTAMP Values are Limited to 9 Decimal Places
 
 Since this app uses java.time.* classes to read and write TIMESTAMP values these are limited to 9 decimal places. A DB2 TIMESTAMP can store up to 12 decimal places (picoseconds) and the last three are not supported; values will be truncated to 9 decimal places when hashing and copying.
+
+This can be a practical decision when migrating other databases, that support a maximum of 9 decimal places, but could be a limitation when copying between two DB2 databases.
 
 ## Usage
 
