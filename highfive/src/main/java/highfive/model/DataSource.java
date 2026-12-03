@@ -28,7 +28,7 @@ import highfive.exceptions.UnsupportedDatabaseTypeException;
 import highfive.utils.Name;
 import highfive.utils.Utl;
 
-public class DataSource {
+public class DataSource implements AutoCloseable {
 
   private static final Logger log = Logger.getLogger(DataSource.class.getName());
 
@@ -64,6 +64,9 @@ public class DataSource {
 
   private Dialect dialect;
   private Connection conn;
+  private URLClassLoader driverClassLoader;
+  private Driver registeredDriver;
+  private boolean closed;
 
   private String database;
   private String jdbcDriver;
@@ -99,6 +102,22 @@ public class DataSource {
     this.hashFileName = name + ".hash";
     this.hashDumpFileName = name + ".dump";
 
+    try {
+      initialize(declaredSelectAutoCommit);
+    } catch (SQLException | UnsupportedDatabaseTypeException | RuntimeException | Error e) {
+      try {
+        close();
+      } catch (SQLException | RuntimeException | Error cleanupError) {
+        if (cleanupError != e) {
+          e.addSuppressed(cleanupError);
+        }
+      }
+      throw e;
+    }
+  }
+
+  private void initialize(final Boolean declaredSelectAutoCommit)
+      throws SQLException, UnsupportedDatabaseTypeException {
     // 1. Load the JDBC driver jar file
 
     File myJar = new File(this.driverJAR);
@@ -112,18 +131,19 @@ public class DataSource {
       jarURL = myJar.toURI().toURL();
     } catch (MalformedURLException e) {
       error("Could not load the JDBC driver jar library: " + e.getMessage());
-      throw new SQLException(e.getMessage());
+      throw new SQLException(e.getMessage(), e);
     }
 
-    URLClassLoader child = new URLClassLoader(new URL[] { jarURL }, this.getClass().getClassLoader());
+    this.driverClassLoader = new DriverClassLoader(new URL[] { jarURL }, this.getClass().getClassLoader());
 
     try {
-      Driver dx = (Driver) Class.forName(this.driverClass, true, child).getConstructor().newInstance();
-      DriverManager.registerDriver(new DriverShim(dx));
+      Driver dx = (Driver) Class.forName(this.driverClass, true, this.driverClassLoader).getConstructor().newInstance();
+      this.registeredDriver = new DriverShim(dx);
+      DriverManager.registerDriver(this.registeredDriver);
     } catch (InstantiationException | IllegalAccessException | ClassNotFoundException | IllegalArgumentException
         | InvocationTargetException | NoSuchMethodException | SecurityException e) {
       error("Could not load the JDBC driver jar library: " + e.getMessage());
-      throw new SQLException(e.getClass().getSimpleName() + ": " + e.getMessage());
+      throw new SQLException(e.getClass().getSimpleName() + ": " + e.getMessage(), e);
     }
 
     // 2. Get a JDBC Connection
@@ -173,8 +193,8 @@ public class DataSource {
           "The db name can only include letter, digits, and underscores, but found other characters.");
     }
 
-    try {
-      props.load(new FileReader(new File(CONFIG_FILE)));
+    try (FileReader reader = new FileReader(new File(CONFIG_FILE))) {
+      props.load(reader);
     } catch (IOException e) {
       throw new InvalidConfigurationException(
           "Could not read configuration file '" + CONFIG_FILE + "': " + e.getMessage());
@@ -614,6 +634,50 @@ public class DataSource {
   }
 
   // Utils
+
+  /** Releases owned resources; repeated calls have no effect. */
+  @Override
+  public synchronized void close() throws SQLException {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
+    Connection connection = this.conn;
+    Driver driver = this.registeredDriver;
+    URLClassLoader loader = this.driverClassLoader;
+    this.conn = null;
+    this.registeredDriver = null;
+    this.driverClassLoader = null;
+
+    Throwable failure = closeResource(connection, null);
+    failure = closeResource(driver == null ? null : () -> DriverManager.deregisterDriver(driver), failure);
+    failure = closeResource(loader, failure);
+    if (failure instanceof SQLException) {
+      throw (SQLException) failure;
+    } else if (failure instanceof RuntimeException) {
+      throw (RuntimeException) failure;
+    } else if (failure instanceof Error) {
+      throw (Error) failure;
+    } else if (failure != null) {
+      throw new SQLException("Could not close datasource resources.", failure);
+    }
+  }
+
+  private static Throwable closeResource(AutoCloseable resource, Throwable failure) {
+    if (resource != null) {
+      try {
+        resource.close();
+      } catch (Exception | Error e) {
+        if (failure == null) {
+          return e;
+        }
+        if (failure != e) {
+          failure.addSuppressed(e);
+        }
+      }
+    }
+    return failure;
+  }
 
   public Connection getConnection() {
     return conn;

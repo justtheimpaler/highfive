@@ -22,7 +22,7 @@ import highfive.model.TableFilter;
 import highfive.model.TableHashingOrdering;
 import highfive.utils.Name;
 
-public abstract class DataSourceCommand extends Command {
+public abstract class DataSourceCommand extends Command implements AutoCloseable {
 
   private static final Logger log = Logger.getLogger(DataSourceCommand.class.getName());
 
@@ -35,17 +35,33 @@ public abstract class DataSourceCommand extends Command {
     this.ds = DataSource.load(datasourceName);
   }
 
+  /** Takes ownership of an already-open datasource. */
+  protected DataSourceCommand(final String commandName, final DataSource datasource) {
+    super(commandName);
+    this.ds = datasource;
+  }
+
+  /** Runs this single-use command and releases its datasources, even on failure. */
   @Override
   public int run() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException {
 
-    this.ds.show("DataSource");
-
-    return this.execute();
+    try (DataSourceCommand command = this) {
+      this.ds.show("DataSource");
+      return this.execute();
+    }
 
   }
 
+  @Override
+  public void close() throws SQLException {
+    if (this.ds != null) {
+      this.ds.close();
+    }
+  }
+
+  /** Executes without automatic cleanup; direct callers must close the command. */
   public abstract int execute() throws SQLException, UnsupportedDatabaseTypeException, InvalidSchemaException,
       NoSuchAlgorithmException, CouldNotHashException, IOException, InvalidHashFileException, CouldNotCopyDataException,
       InvalidConfigurationException;
