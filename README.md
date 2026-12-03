@@ -117,7 +117,7 @@ often &mdash; or at all &mdash; in business-grade databases.
 
 Since this app uses java.time.* classes to read and write TIMESTAMP values these are limited to 9 decimal places. A DB2 TIMESTAMP can store up to 12 decimal places (picoseconds) and the last three are not supported; values will be truncated to 9 decimal places when hashing and copying.
 
-This can be a reasonable limitation when migrating other databases, that support a maximum of 9 decimal places, but could be a limitation when copying between two DB2 databases.
+This can be a reasonable limitation when migrating to other non-DB2 databases that support a maximum of 9 decimal places, but could become a limitation when copying between two DB2 databases.
 
 ## Usage
 
