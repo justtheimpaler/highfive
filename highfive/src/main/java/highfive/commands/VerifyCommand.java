@@ -2,6 +2,9 @@ package highfive.commands;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.NoSuchAlgorithmException;
 import java.sql.SQLException;
 
@@ -29,7 +32,11 @@ public class VerifyCommand extends GenericHashCommand {
       throws FileNotFoundException, IOException, InvalidHashFileException, NoSuchAlgorithmException, SQLException,
       UnsupportedDatabaseTypeException, InvalidSchemaException, CouldNotHashException, InvalidConfigurationException {
 
-    if (ds.getHashFileName().equals(this.baselineFile)) {
+    Path output = Paths.get(ds.getHashFileName()).toAbsolutePath();
+    Path baseline = Paths.get(this.baselineFile).toAbsolutePath();
+    // Path normalization catches spelling aliases; file identity also catches links.
+    if (output.normalize().equals(baseline.normalize())
+        || (Files.exists(output) && Files.exists(baseline) && Files.isSameFile(output, baseline))) {
       throw new InvalidConfigurationException(
           "Cannot verify the schema against itself -- please specify a different baseline hash file.");
     }

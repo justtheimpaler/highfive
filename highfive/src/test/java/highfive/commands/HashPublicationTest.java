@@ -12,12 +12,16 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -34,6 +38,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import highfive.exceptions.CouldNotHashException;
+import highfive.exceptions.InvalidConfigurationException;
 import highfive.exceptions.InvalidSchemaException;
 import highfive.model.Column;
 import highfive.model.DataSource;
@@ -128,10 +133,14 @@ public class HashPublicationTest {
       h.apply("value".getBytes(StandardCharsets.UTF_8));
       hashes.add(Utl.toHex(h.close()), false, false, 1, "test");
       hashes.saveTo(baseline.toString());
+      setBaseline(baseline);
+      return baseline;
+    }
+
+    void setBaseline(Path baseline) throws Exception {
       Field field = VerifyCommand.class.getDeclaredField("baselineFile");
       field.setAccessible(true);
       field.set(command, baseline.toString());
-      return baseline;
     }
 
     void assertPreserved(boolean existing) throws Exception {
@@ -168,6 +177,74 @@ public class HashPublicationTest {
     assertTrue(error.getMessage().startsWith("read failed"));
     fixture.assertPreserved(existing);
     assertArrayEquals(original, Files.readAllBytes(baseline));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"exact", "dot", "parent", "relative", "relative-output", "symlink", "hardlink",
+      "parent-symlink"})
+  public void verificationRejectsOutputAliasesBeforeHashing(String alias) throws Exception {
+    Fixture fixture = new Fixture(true, true, "none");
+    Files.copy(fixture.baseline(), fixture.output, StandardCopyOption.REPLACE_EXISTING);
+    byte[] original = Files.readAllBytes(fixture.output);
+    Path baseline = fixture.output;
+    switch (alias) {
+    case "dot":
+      baseline = temp.resolve(".").resolve("current.hash");
+      break;
+    case "parent":
+      baseline = Files.createDirectory(temp.resolve("child")).resolve("..").resolve("current.hash");
+      break;
+    case "relative":
+      baseline = Paths.get("").toAbsolutePath().relativize(fixture.output.toAbsolutePath());
+      break;
+    case "relative-output":
+      when(fixture.ds.getHashFileName()).thenReturn(
+          Paths.get("").toAbsolutePath().relativize(fixture.output.toAbsolutePath()).toString());
+      break;
+    case "symlink":
+      baseline = Files.createSymbolicLink(temp.resolve("alias.hash"), fixture.output.toAbsolutePath());
+      break;
+    case "hardlink":
+      baseline = Files.createLink(temp.resolve("alias.hash"), fixture.output);
+      break;
+    case "parent-symlink":
+      baseline = Files.createSymbolicLink(temp.resolve("alias-directory"), temp.toAbsolutePath())
+          .resolve("current.hash");
+      break;
+    default:
+      break;
+    }
+    fixture.setBaseline(baseline);
+    InvalidConfigurationException error = assertThrows(InvalidConfigurationException.class,
+        () -> fixture.command.execute());
+    assertTrue(error.getMessage().contains("different baseline hash file"));
+    assertArrayEquals(original, Files.readAllBytes(fixture.output));
+    assertArrayEquals(original, Files.readAllBytes(baseline));
+    verify(fixture.connection, never()).prepareStatement(anyString(), anyInt(), anyInt());
+    try (Stream<Path> files = Files.list(temp)) {
+      assertEquals(0L, files.filter(p -> p.getFileName().toString().startsWith(".highfive-")).count());
+    }
+  }
+
+  @Test
+  public void verificationRejectsNormalizedOutputPathEvenWhenFileDoesNotExist() throws Exception {
+    Fixture fixture = new Fixture(true, false, "none");
+    fixture.setBaseline(temp.resolve(".").resolve("current.hash"));
+    assertThrows(InvalidConfigurationException.class, () -> fixture.command.execute());
+    fixture.assertPreserved(false);
+    verify(fixture.connection, never()).prepareStatement(anyString(), anyInt(), anyInt());
+  }
+
+  @Test
+  public void verificationMismatchPublishesLiveHashesWithoutChangingBaseline() throws Exception {
+    Fixture fixture = new Fixture(true, true, "none");
+    Path baseline = fixture.baseline();
+    byte[] original = Files.readAllBytes(baseline);
+    when(fixture.results.getString(1)).thenReturn("different value");
+    assertEquals(1, fixture.command.execute());
+    assertArrayEquals(original, Files.readAllBytes(baseline));
+    assertFalse(HashFile.loadFrom(baseline.toString())
+        .compareTo(HashFile.loadFrom(fixture.output.toString()), "baseline", "live").getErrors().isEmpty());
   }
 
   @Test
