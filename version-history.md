@@ -2,9 +2,16 @@
 
 ## 1.3.0 (unreleased):
 
-- **Compatibility break**: New hash file format version 2. The new format adds row and column boundaries and makes version 1 (1.2.x) hash files incompatible with version 2.
-- Adding cummulative hashing verification.
-- Consistent return codes to simplify automation.
+- **Compatibility break**: New hash file format version 2. The new format adds row and column boundaries, adds cummulative hashing. This makes version 1 hash files (in versions 1.2.x) incompatible with version 2 (in version 1.3.x).
+- Consistent shell return codes to simplify automation and unattended execution.
+- Verify command validates it doesn't compare a schema against itself.
+- Serializing timestamps with a variable number of decimal places.
+- Fixing success condition on unreliable row ordering.
+- Hardening serializers for primitive JDBC setters.
+- Upgrading JDBC drivers with known CVEs.
+- Adding resource cleanup for drivers.
+- Always escape identifiers in SQL queries instead of maintaining a black list of reserved words to escape.
+- Hash files are now written atomically.
 
 ## 1.2.9:
 
